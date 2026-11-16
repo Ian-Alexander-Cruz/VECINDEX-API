@@ -35,3 +35,7 @@ async function obtenerPerfil(req, res) {
         responderError(res, error)
     }
 }
+
+async function actualizarConstanciaVigencia(req, res) {
+    return actualizarRepresentantePorId(req.usuario.idRepresentante, req, res)
+}
