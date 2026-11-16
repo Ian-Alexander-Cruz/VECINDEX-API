@@ -82,3 +82,8 @@ async function obtenerPorIdUsuario(idUsuario) {
     const data = resolver(await supabase.from("mrepresentante").select(SELECT_REPRESENTANTE).eq("id_usuario", idUsuario).neq("id_estado", ID_ESTADO_ELIMINADO).maybeSingle())
     return data ? firmarConstancia(aplanar(data)) : null
 }
+
+async function listarPorEstado(idEstado) {
+    const data = resolver(await supabase.from("mrepresentante").select(SELECT_REPRESENTANTE).eq("id_estado", idEstado).order("id_representante"))
+    return Promise.all(data.map(fila => firmarConstancia(aplanar(fila))))
+}
