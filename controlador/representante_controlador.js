@@ -25,3 +25,13 @@ async function registrar(req, res) {
         responderError(res, error)
     }
 }
+
+async function obtenerPerfil(req, res) {
+    try {
+        const representante = await RepresentanteModel.obtenerPorId(req.usuario.idRepresentante)
+        if (!representante) return res.status(404).json({ error: "Representante no encontrado" })
+        res.json(representante)
+    } catch (error) {
+        responderError(res, error)
+    }
+}
