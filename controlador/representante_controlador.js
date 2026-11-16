@@ -77,3 +77,15 @@ async function listarPorEstado(req, res) {
         responderError(res, error)
     }
 }
+
+async function obtenerRepresentante(req, res) {
+    const id = Number(req.params.id)
+    if (!idValido(req.params.id)) return res.status(400).json({ error: "El id no es válido" })
+    try {
+        const representante = await RepresentanteModel.obtenerPorId(id)
+        if (!representante) return res.status(404).json({ error: "Representante no encontrado" })
+        res.json(representante)
+    } catch (error) {
+        responderError(res, error)
+    }
+}
