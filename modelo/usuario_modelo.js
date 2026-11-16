@@ -57,3 +57,16 @@ async function crear({ idRol, correo, nombre, contrasena }) {
         .select(COLUMNAS_USUARIO)
         .single())
 }
+
+async function actualizar(id, { nombre, correo, contrasena }) {
+    const campos = Object.fromEntries(
+        Object.entries({ nombre, correo, contrasena }).filter(([, valor]) => valor !== undefined)
+    )
+    if (!Object.keys(campos).length) return obtenerPorId(id)
+    return conRol(resolver(await supabase
+        .from("musuario")
+        .update(campos)
+        .eq("id_usuario", id)
+        .select(COLUMNAS_PERFIL)
+        .maybeSingle()))
+}
