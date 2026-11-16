@@ -21,3 +21,19 @@ function aplanar({ musuario, dintegrante, ...habitante }) {
             }))
     }
 }
+
+async function crear({ nombre, correo, contrasena }) {
+    const idRol = await UsuarioModel.obtenerIdRol("Habitante")
+    const usuario = await UsuarioModel.crear({ idRol, correo, nombre, contrasena })
+    const { data, error } = await supabase
+        .from("mhabitante")
+        .insert({ id_usuario: usuario.id_usuario, id_estado: ID_ESTADO_NORMAL })
+        .select("id_habitante")
+        .single()
+    if (error) {
+        // Si el rollback también falla, se conserva el error original del insert
+        await UsuarioModel.eliminar(usuario.id_usuario).catch(() => {})
+        throw error
+    }
+    return { ...usuario, id_habitante: data.id_habitante }
+}
