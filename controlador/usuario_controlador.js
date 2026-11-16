@@ -6,3 +6,7 @@ const validaciones = require("../validaciones")
 const { mensajeCuentaBloqueada } = require("../utils/autenticacion")
 
 const COSTO_HASH = 10
+
+function datosPublicos({ contrasena, clave, ...usuario }) {
+    return usuario
+}
