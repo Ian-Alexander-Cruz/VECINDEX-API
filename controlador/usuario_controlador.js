@@ -46,3 +46,14 @@ async function login(req, res) {
         res.status(500).json({ error: "Ocurrió un error interno, intenta de nuevo" })
     }
 }
+
+async function obtenerPerfil(req, res) {
+    try {
+        const usuario = await UsuarioModel.obtenerPorId(req.usuario.idUsuario)
+        if (!usuario) return res.status(404).json({ error: "Usuario no encontrado" })
+        res.json(usuario)
+    } catch (error) {
+        console.error(error)
+        res.status(500).json({ error: "Ocurrió un error interno, intenta de nuevo" })
+    }
+}
