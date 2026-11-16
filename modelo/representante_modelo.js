@@ -27,3 +27,8 @@ async function subirConstancia(archivo, idUsuario) {
     }))
     return clave
 }
+
+async function eliminarConstancia(clave) {
+    if (!clave || /^https?:\/\//i.test(clave)) return
+    resolver(await supabase.storage.from(BUCKET_CONSTANCIAS).remove([clave]))
+}
