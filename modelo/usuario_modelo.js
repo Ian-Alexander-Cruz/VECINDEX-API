@@ -45,6 +45,15 @@ async function obtenerEstado(id) {
         rol: data.crol?.nombre?.toLowerCase() ?? null
     }
 }
+
 async function obtenerIdRol(nombre) {
     return resolver(await supabase.from("crol").select("id_rol").ilike("nombre", nombre).single()).id_rol
 }}
+
+async function crear({ idRol, correo, nombre, contrasena }) {
+    return resolver(await supabase
+        .from("musuario")
+        .insert({ id_rol: idRol, correo, nombre, contrasena })
+        .select(COLUMNAS_USUARIO)
+        .single())
+}
