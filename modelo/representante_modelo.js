@@ -16,3 +16,14 @@ const TIPOS_CONTENIDO = {
     ".jpeg": "image/jpeg",
     ".png": "image/png"
 }
+
+async function subirConstancia(archivo, idUsuario) {
+    if (!archivo?.buffer || !archivo?.originalname) throw new Error("La constancia no es un archivo válido")
+    const extension = path.extname(archivo.originalname).toLowerCase()
+    const clave = `representantes/${idUsuario}/${crypto.randomUUID()}${extension}`
+    resolver(await supabase.storage.from(BUCKET_CONSTANCIAS).upload(clave, archivo.buffer, {
+        contentType: TIPOS_CONTENIDO[extension],
+        upsert: false
+    }))
+    return clave
+}
