@@ -74,3 +74,5 @@ async function actualizar(id, { nombre, correo, contrasena }) {
 async function eliminar(id) {
     resolver(await supabase.from("musuario").delete().eq("id_usuario", id))
 }
+
+module.exports = { buscarPorCorreo, obtenerPorId, obtenerEstado, obtenerIdRol, crear, actualizar, eliminar }
