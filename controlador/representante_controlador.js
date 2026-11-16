@@ -113,3 +113,5 @@ async function eliminarRepresentante(req, res) {
         responderError(res, error)
     }
 }
+
+module.exports = { registrar, obtenerPerfil, actualizarConstanciaVigencia, listarRepresentantes, listarPorEstado, obtenerRepresentante, actualizarRepresentante, eliminarCuenta, eliminarRepresentante }
