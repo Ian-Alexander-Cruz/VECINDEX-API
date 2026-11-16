@@ -1,5 +1,5 @@
 const multer = require("multer")
-const { REGEX } = require("../../../OneDrive/Desktop/IAN/VECINDEX/vecindex-api/validaciones")
+const { REGEX } = require("../validaciones")
 
 const LIMITE_CONSTANCIA = 5 * 1024 * 1024
 
