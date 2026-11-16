@@ -2,8 +2,9 @@ const supabase = require("../storage")
 const resolver = require("./resolver")
 
 const COLUMNAS_USUARIO = "id_usuario, id_rol, correo, nombre, fecha_registro"
-const COLUMNAS_PERFIL = ${COLUMNAS_USUARIO}, crol(nombre)
+const COLUMNAS_PERFIL = `${COLUMNAS_USUARIO}, crol(nombre)`
 
+// Cambia crol { nombre } por rol en minÃºsculas, igual que en el login
 function conRol(data) {
     if (!data) return null
     const { crol, ...usuario } = data
@@ -33,6 +34,8 @@ async function obtenerPorId(id) {
     return conRol(resolver(await supabase.from("musuario").select(COLUMNAS_PERFIL).eq("id_usuario", id).maybeSingle()))
 }
 
+// null si el usuario no existe; { id_estado: null, rol } para administradores (no tienen estado)
+// El rol sale de crol, no del token: el JWT solo aporta el id del usuario
 async function obtenerEstado(id) {
     const data = resolver(await supabase
         .from("musuario")
@@ -48,7 +51,7 @@ async function obtenerEstado(id) {
 
 async function obtenerIdRol(nombre) {
     return resolver(await supabase.from("crol").select("id_rol").ilike("nombre", nombre).single()).id_rol
-}}
+}
 
 async function crear({ idRol, correo, nombre, contrasena }) {
     return resolver(await supabase
