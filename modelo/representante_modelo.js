@@ -87,3 +87,28 @@ async function listarPorEstado(idEstado) {
     const data = resolver(await supabase.from("mrepresentante").select(SELECT_REPRESENTANTE).eq("id_estado", idEstado).order("id_representante"))
     return Promise.all(data.map(fila => firmarConstancia(aplanar(fila))))
 }
+
+const listar = () => listarPorEstado(ID_ESTADO_NORMAL)
+
+async function actualizar(idRepresentante, { constancia, vigencia }) {
+    const actual = resolver(await supabase
+        .from("mrepresentante")
+        .select("id_usuario, constancia")
+        .eq("id_representante", idRepresentante)
+        .neq("id_estado", ID_ESTADO_ELIMINADO)
+        .maybeSingle())
+    if (!actual) return null
+    let nuevaConstancia = null
+    try {
+        nuevaConstancia = await subirConstancia(constancia, actual.id_usuario)
+        resolver(await supabase
+            .from("mrepresentante")
+            .update({ constancia: nuevaConstancia, vigencia })
+            .eq("id_representante", idRepresentante))
+    } catch (error) {
+        if (nuevaConstancia) await eliminarConstancia(nuevaConstancia).catch(() => {})
+        throw error
+    }
+    if (actual.constancia) await eliminarConstancia(actual.constancia).catch(() => {})
+    return obtenerPorId(idRepresentante)
+}
