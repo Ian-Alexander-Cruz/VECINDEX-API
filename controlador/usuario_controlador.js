@@ -74,3 +74,5 @@ async function editarPerfil(req, res) {
         res.status(500).json({ error: "Ocurrió un error interno, intenta de nuevo" })
     }
 }
+
+module.exports = { login, obtenerPerfil, editarPerfil }
