@@ -89,3 +89,14 @@ async function obtenerRepresentante(req, res) {
         responderError(res, error)
     }
 }
+
+async function eliminarCuenta(req, res) {
+    try {
+        const representante = await RepresentanteModel.obtenerPorId(req.usuario.idRepresentante)
+        if (!representante) return res.status(404).json({ error: "Representante no encontrado" })
+        await RepresentanteModel.eliminar(req.usuario.idRepresentante)
+        res.json({ mensaje: "Cuenta eliminada" })
+    } catch (error) {
+        responderError(res, error)
+    }
+}
