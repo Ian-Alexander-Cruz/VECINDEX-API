@@ -19,3 +19,14 @@ async function registrar(req, res) {
         res.status(500).json({ error: "Ocurrió un error interno, intenta de nuevo" })
     }
 }
+
+async function obtenerPerfil(req, res) {
+    try {
+        const habitante = await HabitanteModel.obtenerPorId(req.usuario.idHabitante)
+        if (!habitante) return res.status(404).json({ error: "Habitante no encontrado" })
+        res.json(habitante)
+    } catch (error) {
+        console.error(error)
+        res.status(500).json({ error: "Ocurrió un error interno, intenta de nuevo" })
+    }
+}
