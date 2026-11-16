@@ -28,3 +28,20 @@ async function buscarPorCorreo(correo) {
         clave: madministrador?.clave ?? null
     }
 }
+
+async function obtenerPorId(id) {
+    return conRol(resolver(await supabase.from("musuario").select(COLUMNAS_PERFIL).eq("id_usuario", id).maybeSingle()))
+}
+
+async function obtenerEstado(id) {
+    const data = resolver(await supabase
+        .from("musuario")
+        .select("mhabitante(id_estado), mrepresentante(id_estado), crol(nombre)")
+        .eq("id_usuario", id)
+        .maybeSingle())
+    if (!data) return null
+    return {
+        id_estado: data.mhabitante?.id_estado ?? data.mrepresentante?.id_estado ?? null,
+        rol: data.crol?.nombre?.toLowerCase() ?? null
+    }
+}
