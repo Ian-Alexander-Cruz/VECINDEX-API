@@ -39,3 +39,14 @@ async function listarHabitantes(req, res) {
         res.status(500).json({ error: "Ocurrió un error interno, intenta de nuevo" })
     }
 }
+
+async function listarPorEstado(req, res) {
+    const idEstado = validaciones.idEntero(req.params.idEstado)
+    if (idEstado === null || idEstado > 5) return res.status(400).json({ error: "El estado no es válido" })
+    try {
+        res.json(await HabitanteModel.listarPorEstado(idEstado))
+    } catch (error) {
+        console.error(error)
+        res.status(500).json({ error: "Ocurrió un error interno, intenta de nuevo" })
+    }
+}
