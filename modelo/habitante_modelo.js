@@ -60,3 +60,5 @@ async function eliminar(idHabitante) {
         .update({ id_estado: ID_ESTADO_ELIMINADO })
         .eq("id_habitante", idHabitante))
 }
+
+module.exports = { crear, obtenerPorId, obtenerPorIdUsuario, listar, listarPorEstado, eliminar }
