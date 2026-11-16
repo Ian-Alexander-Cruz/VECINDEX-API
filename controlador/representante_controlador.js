@@ -59,3 +59,11 @@ async function actualizarRepresentantePorId(idRepresentante, req, res) {
         responderError(res, error)
     }
 }
+
+async function listarRepresentantes(req, res) {
+    try {
+        res.json(await RepresentanteModel.listar())
+    } catch (error) {
+        responderError(res, error)
+    }
+}
