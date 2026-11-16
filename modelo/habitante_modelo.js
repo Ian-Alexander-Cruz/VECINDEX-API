@@ -51,3 +51,12 @@ async function obtenerPorIdUsuario(idUsuario) {
 async function listarPorEstado(idEstado) {
     return resolver(await supabase.from("mhabitante").select(SELECT_HABITANTE).eq("id_estado", idEstado).order("id_habitante")).map(aplanar)
 }
+
+const listar = () => listarPorEstado(ID_ESTADO_NORMAL)
+
+async function eliminar(idHabitante) {
+    resolver(await supabase
+        .from("mhabitante")
+        .update({ id_estado: ID_ESTADO_ELIMINADO })
+        .eq("id_habitante", idHabitante))
+}
