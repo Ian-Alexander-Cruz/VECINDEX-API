@@ -63,3 +63,16 @@ async function obtenerHabitante(req, res) {
         res.status(500).json({ error: "Ocurrió un error interno, intenta de nuevo" })
     }
 }
+
+async function eliminarCuenta(req, res) {
+    try {
+        const habitante = await HabitanteModel.obtenerPorId(req.usuario.idHabitante)
+        if (!habitante) return res.status(404).json({ error: "Habitante no encontrado" })
+        await HabitanteModel.eliminar(req.usuario.idHabitante)
+        res.json({ mensaje: "Cuenta eliminada" })
+    } catch (error) {
+        if (error.code === "23503") return res.status(409).json({ error: "No se puede eliminar la cuenta porque tiene información asociada" })
+        console.error(error)
+        res.status(500).json({ error: "Ocurrió un error interno, intenta de nuevo" })
+    }
+}
