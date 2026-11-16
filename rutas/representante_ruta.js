@@ -14,3 +14,5 @@ router.get("/estado/:idEstado", autenticar, soloRol("administrador"), representa
 router.get("/:id", autenticar, soloRol("administrador"), representantes.obtenerRepresentante)
 router.put("/:id", autenticar, soloRol("administrador"), recibirConstancia, representantes.actualizarRepresentante)
 router.delete("/:id", autenticar, soloRol("administrador"), representantes.eliminarRepresentante)
+
+module.exports = router
