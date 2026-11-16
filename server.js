@@ -1,0 +1,41 @@
+require("dotenv").config()
+const express = require("express")
+const usuarioRuta = require("./rutas/usuario_ruta")
+const habitanteRuta = require("./rutas/habitante_ruta")
+const representanteRuta = require("./rutas/representante_ruta")
+const cors = require("cors")
+
+const app = express()
+const PORT = process.env.PORT || 4000
+
+app.use(cors({ origin: (process.env.FRONT_URL || "http://localhost:3000").split(",").map(origen => origen.trim()) }))
+app.use(express.json())
+
+app.use((req, res, next) => {
+    req.body ??= {}
+    next()
+})
+
+app.get("/", (req, res) => {
+    res.json({ mensaje: "API de VECINDEX funcionando correctamente" })
+})
+
+app.use("/api/usuario", usuarioRuta)
+app.use("/api/habitante", habitanteRuta)
+app.use("/api/representante", representanteRuta)
+
+
+app.use((req, res) => {
+    res.status(404).json({ error: "Ruta no encontrada" })
+})
+
+
+app.use((error, req, res, next) => {
+    if (error.type === "entity.parse.failed") return res.status(400).json({ error: "El cuerpo de la petición no es un JSON válido" })
+    console.error(error)
+    res.status(500).json({ error: "Ocurrió un error interno, intenta de nuevo" })
+})
+
+app.listen(PORT, () => {
+    console.log(`Servidor escuchando en el puerto ${PORT}`)
+})

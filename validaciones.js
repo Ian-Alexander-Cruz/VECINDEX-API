@@ -1,0 +1,183 @@
+const REGEX = {
+    // Solo letras y un espacio entre palabras, máximo 30 caracteres (igual en registro y perfil)
+    nombre: /^(?=.{1,30}$)[A-Za-zÁÉÍÓÚáéíóúÜüÑñ]+( [A-Za-zÁÉÍÓÚáéíóúÜüÑñ]+)*$/,
+    correo: /^[a-zA-Z0-9._%+-]{1,60}@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+    contrasena: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$/,
+    clave: /^[A-Z]{5}-[A-Z]{5}-[A-Z]{5}$/,
+    maximoHabitantes: /^([1-9][0-9]?|1[0-9]{2}|200)$/,
+    documento: /\.(pdf|jpg|jpeg|png)$/i,
+    imagen: /\.(jpg|jpeg|png)$/i,
+    jpg: /\.(jpg|jpeg)$/i
+}
+
+const vacio = valor => valor === undefined || valor === null || String(valor).trim() === ""
+
+const primero = (...errores) => errores.find(error => error) ?? null
+
+const requerido = (valor, etiqueta) => vacio(valor) ? `${etiqueta} es obligatorio` : null
+
+const texto = (valor, etiqueta, max) =>
+    primero(requerido(valor, etiqueta), String(valor).length > max ? `${etiqueta} no puede exceder ${max} caracteres` : null)
+
+const textoOpcional = (valor, etiqueta, max) => vacio(valor) ? null : texto(valor, etiqueta, max)
+
+const formato = (valor, regex, etiqueta) =>
+    primero(requerido(valor, etiqueta), regex.test(String(valor).trim()) ? null : `${etiqueta} no tiene un formato válido`)
+
+// Como formato, pero rechaza lo que no sea string (arreglos, números, objetos)
+const cadena = (valor, regex, etiqueta) =>
+    primero(requerido(valor, etiqueta), typeof valor === "string" && regex.test(valor.trim()) ? null : `${etiqueta} no tiene un formato válido`)
+
+const archivo = (valor, regex, etiqueta) => {
+    const nombre = valor?.originalname ?? valor?.name ?? valor
+    return primero(requerido(nombre, etiqueta), regex.test(String(nombre)) ? null : `${etiqueta} tiene un formato no válido`)
+}
+
+// bcrypt solo usa los primeros 72 bytes: lo que venga después se ignora en silencio
+const MAXIMO_BYTES_CONTRASENA = 72
+const limiteContrasena = valor =>
+    typeof valor === "string" && Buffer.byteLength(valor, "utf8") > MAXIMO_BYTES_CONTRASENA
+        ? `La contraseña no puede exceder ${MAXIMO_BYTES_CONTRASENA} caracteres`
+        : null
+
+const nombre = valor => cadena(valor, REGEX.nombre, "El nombre")
+const correo = valor => cadena(valor, REGEX.correo, "El correo electrónico")
+const contrasena = valor => primero(
+    requerido(valor, "La contraseña"),
+    typeof valor === "string" && REGEX.contrasena.test(valor.trim())
+        ? null
+        : "La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un símbolo",
+    limiteContrasena(valor)
+)
+const clave = valor => cadena(valor, REGEX.clave, "La clave de administrador")
+
+// Llamar después de validar: el correo se guarda y se busca sin espacios y en minúsculas, el nombre sin espacios
+const normalizar = ({ nombre: n, correo: c }) => ({ nombre: n?.trim(), correo: c?.trim().toLowerCase() })
+
+// Ids de ruta: solo dígitos y dentro del rango de integer de PostgreSQL (evita el 500 por 22003)
+const idEntero = valor => {
+    const texto = typeof valor === "number" ? String(valor) : valor
+    if (typeof texto !== "string" || !/^\d+$/.test(texto)) return null
+    const numero = Number(texto)
+    return numero >= 1 && numero <= 2147483647 ? numero : null
+}
+
+const maximoHabitantes = valor => formato(valor, REGEX.maximoHabitantes, "El máximo de habitantes")
+
+const fecha = (valor, etiqueta) =>
+    primero(requerido(valor, etiqueta), Number.isNaN(Date.parse(valor)) ? `${etiqueta} no es válida` : null)
+
+const vigencia = valor => primero(fecha(valor, "La vigencia"), texto(valor, "La vigencia", 500))
+
+// Primeros bytes de cada formato permitido: evita aceptar archivos que solo cambian la extensión
+const FIRMAS_DOCUMENTO = {
+    jpg: [0xff, 0xd8, 0xff],
+    jpeg: [0xff, 0xd8, 0xff],
+    png: [0x89, 0x50, 0x4e, 0x47]
+}
+
+// Igual que los lectores de PDF: "%PDF-" en los primeros 1024 bytes (admite basura o BOM delante)
+// y "%%EOF" en los últimos 1024 (admite espacios o saltos después)
+const VENTANA_PDF = 1024
+const esPdf = buffer =>
+    buffer.subarray(0, VENTANA_PDF).includes("%PDF-") &&
+    buffer.subarray(Math.max(0, buffer.length - VENTANA_PDF)).includes("%%EOF")
+
+const documento = valor => {
+    const nombre = valor?.originalname ?? valor?.name ?? valor
+    const error = primero(archivo(nombre, REGEX.documento, "El documento de constancia"), texto(nombre, "El documento de constancia", 500))
+    if (error) return error
+    if (Number(valor?.size) > 5 * 1024 * 1024) return "El documento de constancia no puede exceder 5 MB"
+    if (Buffer.isBuffer(valor?.buffer)) {
+        if (!valor.buffer.length) return "El documento de constancia está vacío"
+        const extension = String(nombre).split(".").pop().toLowerCase()
+        const firma = FIRMAS_DOCUMENTO[extension]
+        const valido = extension === "pdf"
+            ? esPdf(valor.buffer)
+            : !firma || firma.every((byte, i) => valor.buffer[i] === byte)
+        if (!valido) return "El contenido del documento de constancia no coincide con su formato"
+    }
+    return null
+}
+
+const coordenadas = (latitud, longitud) => {
+    if (vacio(latitud) || vacio(longitud)) return "Debe seleccionar el lugar del problema en el mapa"
+    const lat = Number(latitud)
+    const lng = Number(longitud)
+    return lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180 ? null : "La ubicación seleccionada no es válida"
+}
+
+const evidencias = lista => {
+    if (!Array.isArray(lista) || !lista.length) return "La evidencia fotográfica es obligatoria"
+    return primero(...lista.map(item => archivo(item, REGEX.jpg, "La evidencia fotográfica")))
+}
+
+const registroHabitante = ({ nombre: n, correo: c, contrasena: p }) => primero(nombre(n), correo(c), contrasena(p))
+
+const registroAdministrador = ({ clave: k, nombre: n, correo: c, contrasena: p }) =>
+    primero(clave(k), nombre(n), correo(c), contrasena(p))
+
+const registroRepresentante = ({ nombre: n, correo: c, contrasena: p, vigencia: v }, archivoConstancia) =>
+    primero(nombre(n), correo(c), contrasena(p), vigencia(v), documento(archivoConstancia))
+
+const editarRepresentante = ({ vigencia: v }, archivoConstancia) =>
+    primero(documento(archivoConstancia), vigencia(v))
+
+const login = ({ correo: c, contrasena: p, clave: k }, esAdministrador = false) =>
+    primero(esAdministrador ? clave(k) : null, correo(c), contrasena(p))
+
+const perfil = ({ nombre: n, correo: c, contrasena: p }) =>
+    primero(nombre(n), correo(c), vacio(p) ? null : contrasena(p))
+
+const unidadHabitacional = ({ nombre: n, maximoHabitantes: m }, foto) =>
+    primero(texto(n, "El nombre de la unidad", 50), archivo(foto, REGEX.imagen, "La foto de la unidad habitacional"), maximoHabitantes(m))
+
+const editarComunidad = ({ nombre: n, maximoHabitantes: m, descripcion }, esAdministrador = false) =>
+    primero(texto(n, "El nombre", 50), maximoHabitantes(m), esAdministrador ? textoOpcional(descripcion, "La descripción", 200) : null)
+
+const solicitudMapa = ({ descripcion }, imagen) =>
+    primero(archivo(imagen, REGEX.imagen, "La imagen de la zona"), textoOpcional(descripcion, "La descripción", 1000))
+
+const peticion = ({ idTipoProblema, titulo, descripcion, ubicacion, detalleUbicacion, latitud, longitud }, fotos, conMapa) =>
+    primero(
+        requerido(idTipoProblema, "El tipo de problema"),
+        texto(titulo, "El título", 50),
+        texto(descripcion, "La descripción", 100),
+        texto(ubicacion, "La ubicación", 100),
+        texto(detalleUbicacion, "Los detalles de la ubicación", 200),
+        conMapa ? coordenadas(latitud, longitud) : null,
+        evidencias(fotos)
+    )
+
+const mensaje = contenido => texto(contenido, "El mensaje", 200)
+
+const publicacion = ({ titulo, descripcion, idEstatus }, imagen) =>
+    primero(
+        texto(titulo, "El título", 150),
+        requerido(descripcion, "La descripción"),
+        requerido(idEstatus, "El estatus"),
+        vacio(imagen) ? null : archivo(imagen, REGEX.imagen, "La imagen")
+    )
+
+const encuesta = ({ titulo, opciones }) => {
+    if (!Array.isArray(opciones) || opciones.length < 2) return "La encuesta necesita al menos 2 opciones"
+    return primero(texto(titulo, "El título", 150), ...opciones.map(opcion => texto(opcion, "La opción", 120)))
+}
+
+const evento = ({ titulo, descripcion, idTipoEvento, fechaEvento }) =>
+    primero(
+        texto(titulo, "El título", 150),
+        requerido(idTipoEvento, "El tipo de evento"),
+        fecha(fechaEvento, "La fecha del evento"),
+        textoOpcional(descripcion, "La descripción", 1000)
+    )
+
+const busquedaComunidad = texto_ => textoOpcional(texto_, "La búsqueda", 150)
+
+module.exports = {
+    REGEX,
+    nombre, correo, normalizar, idEntero, contrasena, clave, maximoHabitantes, vigencia, documento,
+    registroHabitante, registroAdministrador, registroRepresentante, editarRepresentante,
+    login, perfil, unidadHabitacional, editarComunidad, solicitudMapa,
+    peticion, mensaje, publicacion, encuesta, evento, busquedaComunidad
+}
