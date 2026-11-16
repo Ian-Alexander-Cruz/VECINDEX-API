@@ -26,7 +26,7 @@ async function login(req, res) {
         const usuario = await UsuarioModel.buscarPorCorreo(validaciones.normalizar(req.body).correo)
         const contrasenaValida = usuario && await bcrypt.compare(contrasena, usuario.contrasena)
         const rolValido = usuario && (esAdministrador ? usuario.clave === clave : usuario.rol !== "administrador")
-        if (!contrasenaValida  !rolValido) return res.status(401).json({ error: "Credenciales incorrectas" })
+        if (!contrasenaValida,  !rolValido) return res.status(401).json({ error: "Credenciales incorrectas" })
         const mensajeBloqueo = mensajeCuentaBloqueada(usuario.id_estado, usuario.rol)
         if (mensajeBloqueo) return res.status(403).json({ error: mensajeBloqueo })
         const token = jwt.sign(
@@ -53,6 +53,23 @@ async function obtenerPerfil(req, res) {
         if (!usuario) return res.status(404).json({ error: "Usuario no encontrado" })
         res.json(usuario)
     } catch (error) {
+        console.error(error)
+        res.status(500).json({ error: "Ocurrió un error interno, intenta de nuevo" })
+    }
+}
+
+async function editarPerfil(req, res) {
+    const errorValidacion = validaciones.perfil(req.body)
+    if (errorValidacion) return res.status(400).json({ error: errorValidacion })
+    try {
+        const { contrasena } = req.body
+        const { nombre, correo } = validaciones.normalizar(req.body)
+        const hash = contrasena ? await bcrypt.hash(contrasena, COSTO_HASH) : undefined
+        const usuario = await UsuarioModel.actualizar(req.usuario.idUsuario, { nombre, correo, contrasena: hash })
+        if (!usuario) return res.status(404).json({ error: "Usuario no encontrado" })
+        res.json(usuario)
+    } catch (error) {
+        if (error.code === "23505") return res.status(409).json({ error: "El correo ya está registrado" })
         console.error(error)
         res.status(500).json({ error: "Ocurrió un error interno, intenta de nuevo" })
     }
