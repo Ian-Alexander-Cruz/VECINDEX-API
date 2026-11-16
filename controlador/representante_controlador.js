@@ -67,3 +67,13 @@ async function listarRepresentantes(req, res) {
         responderError(res, error)
     }
 }
+
+async function listarPorEstado(req, res) {
+    const idEstado = validaciones.idEntero(req.params.idEstado)
+    if (idEstado === null || idEstado > 5) return res.status(400).json({ error: "El estado no es válido" })
+    try {
+        res.json(await RepresentanteModel.listarPorEstado(idEstado))
+    } catch (error) {
+        responderError(res, error)
+    }
+}
