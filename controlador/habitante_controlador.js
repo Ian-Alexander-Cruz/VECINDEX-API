@@ -91,3 +91,5 @@ async function eliminarHabitante(req, res) {
         res.status(500).json({ error: "Ocurrió un error interno, intenta de nuevo" })
     }
 }
+
+module.exports = { registrar, obtenerPerfil, listarHabitantes, listarPorEstado, obtenerHabitante, eliminarCuenta, eliminarHabitante }
