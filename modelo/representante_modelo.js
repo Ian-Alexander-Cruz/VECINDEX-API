@@ -72,3 +72,8 @@ async function crear({ nombre, correo, contrasena, constancia, vigencia }) {
         throw error
     }
 }
+
+async function obtenerPorId(idRepresentante) {
+    const data = resolver(await supabase.from("mrepresentante").select(SELECT_REPRESENTANTE).eq("id_representante", idRepresentante).neq("id_estado", ID_ESTADO_ELIMINADO).maybeSingle())
+    return data ? firmarConstancia(aplanar(data)) : null
+}
