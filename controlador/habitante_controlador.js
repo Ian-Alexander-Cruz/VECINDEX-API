@@ -30,3 +30,12 @@ async function obtenerPerfil(req, res) {
         res.status(500).json({ error: "Ocurrió un error interno, intenta de nuevo" })
     }
 }
+
+async function listarHabitantes(req, res) {
+    try {
+        res.json(await HabitanteModel.listar())
+    } catch (error) {
+        console.error(error)
+        res.status(500).json({ error: "Ocurrió un error interno, intenta de nuevo" })
+    }
+}
