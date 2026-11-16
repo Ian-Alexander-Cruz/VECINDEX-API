@@ -32,3 +32,9 @@ async function eliminarConstancia(clave) {
     if (!clave || /^https?:\/\//i.test(clave)) return
     resolver(await supabase.storage.from(BUCKET_CONSTANCIAS).remove([clave]))
 }
+
+async function firmarConstancia(representante) {
+    if (!representante?.constancia || /^https?:\/\//i.test(representante.constancia)) return representante
+    const data = resolver(await supabase.storage.from(BUCKET_CONSTANCIAS).createSignedUrl(representante.constancia, DURACION_URL_CONSTANCIA))
+    return { ...representante, constancia: data.signedUrl }
+}
