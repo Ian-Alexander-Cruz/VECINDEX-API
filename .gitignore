@@ -1,0 +1,15 @@
+# Project exclude paths
+node_modules
+/outIA
+/AGENTS.md
+/OpenCode.md
+/workflow.md
+/.opencode
+/docs
+/CLAUDE.md
+/CLAUDE.local.md
+/.claude
+/.github
+/vecindex-api/.env
+.idea
+.ai
