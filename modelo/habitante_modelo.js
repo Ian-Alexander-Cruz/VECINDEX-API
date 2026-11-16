@@ -47,3 +47,7 @@ async function obtenerPorIdUsuario(idUsuario) {
     const data = resolver(await supabase.from("mhabitante").select(SELECT_HABITANTE).eq("id_usuario", idUsuario).neq("id_estado", ID_ESTADO_ELIMINADO).maybeSingle())
     return data ? aplanar(data) : null
 }
+
+async function listarPorEstado(idEstado) {
+    return resolver(await supabase.from("mhabitante").select(SELECT_HABITANTE).eq("id_estado", idEstado).order("id_habitante")).map(aplanar)
+}
