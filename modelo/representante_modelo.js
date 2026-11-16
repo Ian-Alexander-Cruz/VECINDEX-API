@@ -121,9 +121,9 @@ async function eliminar(idRepresentante) {
         .maybeSingle())
     resolver(await supabase
         .from("mrepresentante")
-        // constancia en null: el archivo se borra abajo y no debe quedar una clave que apunte a nada
         .update({ id_estado: ID_ESTADO_ELIMINADO, constancia: null })
         .eq("id_representante", idRepresentante))
-    // La baja ya se aplicó: si falla el borrado del archivo no se revierte, solo queda en el log
     if (actual?.constancia) await eliminarConstancia(actual.constancia).catch(console.error)
 }
+
+module.exports = { crear, obtenerPorId, obtenerPorIdUsuario, listar, listarPorEstado, actualizar, eliminar }
