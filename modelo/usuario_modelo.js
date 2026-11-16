@@ -70,3 +70,7 @@ async function actualizar(id, { nombre, correo, contrasena }) {
         .select(COLUMNAS_PERFIL)
         .maybeSingle()))
 }
+
+async function eliminar(id) {
+    resolver(await supabase.from("musuario").delete().eq("id_usuario", id))
+}
