@@ -15,8 +15,6 @@ async function login(req, res) {
     const esAdministrador = Boolean(req.body.clave)
     const errorValidacion = validaciones.login(req.body, esAdministrador)
     if (errorValidacion) {
-        // La política de contraseñas no se revela en el login: si el correo y la clave son válidos,
-        // cualquier fallo de la contraseña responde como credenciales incorrectas (401)
         const errorFormato = validaciones.correo(req.body.correo)  (esAdministrador ? validaciones.clave(req.body.clave) : null)
         if (errorFormato) return res.status(400).json({ error: errorFormato })
         return res.status(401).json({ error: "Credenciales incorrectas" })
