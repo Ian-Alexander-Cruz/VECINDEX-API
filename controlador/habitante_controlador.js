@@ -3,3 +3,19 @@ const HabitanteModel = require("../modelo/habitante_modelo")
 const validaciones = require("../validaciones")
 
 const COSTO_HASH = 10
+
+async function registrar(req, res) {
+    const errorValidacion = validaciones.registroHabitante(req.body)
+    if (errorValidacion) return res.status(400).json({ error: errorValidacion })
+    try {
+        const { contrasena } = req.body
+        const { nombre, correo } = validaciones.normalizar(req.body)
+        const hash = await bcrypt.hash(contrasena, COSTO_HASH)
+        const habitante = await HabitanteModel.crear({ nombre, correo, contrasena: hash })
+        res.status(201).json(habitante)
+    } catch (error) {
+        if (error.code === "23505") return res.status(409).json({ error: "El correo ya está registrado" })
+        console.error(error)
+        res.status(500).json({ error: "Ocurrió un error interno, intenta de nuevo" })
+    }
+}
