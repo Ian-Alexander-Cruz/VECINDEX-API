@@ -39,3 +39,9 @@ async function obtenerPerfil(req, res) {
 async function actualizarConstanciaVigencia(req, res) {
     return actualizarRepresentantePorId(req.usuario.idRepresentante, req, res)
 }
+
+async function actualizarRepresentante(req, res) {
+    const id = Number(req.params.id)
+    if (!idValido(req.params.id)) return res.status(400).json({ error: "El id no es válido" })
+    return actualizarRepresentantePorId(id, req, res)
+}
