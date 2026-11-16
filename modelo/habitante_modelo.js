@@ -37,3 +37,8 @@ async function crear({ nombre, correo, contrasena }) {
     }
     return { ...usuario, id_habitante: data.id_habitante }
 }
+
+async function obtenerPorId(idHabitante) {
+    const data = resolver(await supabase.from("mhabitante").select(SELECT_HABITANTE).eq("id_habitante", idHabitante).neq("id_estado", ID_ESTADO_ELIMINADO).maybeSingle())
+    return data ? aplanar(data) : null
+}
