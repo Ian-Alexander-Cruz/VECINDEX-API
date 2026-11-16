@@ -38,3 +38,10 @@ async function firmarConstancia(representante) {
     const data = resolver(await supabase.storage.from(BUCKET_CONSTANCIAS).createSignedUrl(representante.constancia, DURACION_URL_CONSTANCIA))
     return { ...representante, constancia: data.signedUrl }
 }
+
+function aplanarComunidad({ cestado, ...comunidad }) {
+    return {
+        ...comunidad,
+        estado: cestado?.nombre ?? null
+    }
+}
