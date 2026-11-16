@@ -45,3 +45,11 @@ function aplanarComunidad({ cestado, ...comunidad }) {
         estado: cestado?.nombre ?? null
     }
 }
+
+function aplanar({ musuario, mcomunidad, ...representante }) {
+    return {
+        ...representante,
+        ...musuario,
+        comunidad: mcomunidad ? aplanarComunidad(mcomunidad) : null
+    }
+}
