@@ -45,3 +45,17 @@ async function actualizarRepresentante(req, res) {
     if (!idValido(req.params.id)) return res.status(400).json({ error: "El id no es válido" })
     return actualizarRepresentantePorId(id, req, res)
 }
+
+async function actualizarRepresentantePorId(idRepresentante, req, res) {
+    const { vigencia } = req.body
+    const constancia = req.file
+    const errorValidacion = validaciones.editarRepresentante(req.body, constancia)
+    if (errorValidacion) return res.status(400).json({ error: errorValidacion })
+    try {
+        const representante = await RepresentanteModel.actualizar(idRepresentante, { constancia, vigencia })
+        if (!representante) return res.status(404).json({ error: "Representante no encontrado" })
+        res.json(representante)
+    } catch (error) {
+        responderError(res, error)
+    }
+}
