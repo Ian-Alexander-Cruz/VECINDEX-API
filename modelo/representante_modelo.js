@@ -53,3 +53,22 @@ function aplanar({ musuario, mcomunidad, ...representante }) {
         comunidad: mcomunidad ? aplanarComunidad(mcomunidad) : null
     }
 }
+
+async function crear({ nombre, correo, contrasena, constancia, vigencia }) {
+    const idRol = await UsuarioModel.obtenerIdRol("Representante")
+    const usuario = await UsuarioModel.crear({ idRol, correo, nombre, contrasena })
+    let clave = null
+    try {
+        clave = await subirConstancia(constancia, usuario.id_usuario)
+        const data = resolver(await supabase
+            .from("mrepresentante")
+            .insert({ id_usuario: usuario.id_usuario, constancia: clave, vigencia, })
+            .select("id_representante")
+            .single())
+        return { ...usuario, id_representante: data.id_representante }
+    } catch (error) {
+        if (clave) await eliminarConstancia(clave).catch(() => {})
+        await UsuarioModel.eliminar(usuario.id_usuario).catch(() => {})
+        throw error
+    }
+}
