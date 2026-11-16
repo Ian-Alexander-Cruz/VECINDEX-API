@@ -11,3 +11,17 @@ function responderError(res, error) {
     if (error.code === "23505") return res.status(409).json({ error: "El correo ya está registrado" })
     res.status(500).json({ error: "Error interno del servidor, intenta de nuevo" })
 }
+
+async function registrar(req, res) {
+    const { contrasena, vigencia } = req.body
+    const constancia = req.file
+    const errorValidacion = validaciones.registroRepresentante(req.body, constancia)
+    if (errorValidacion) return res.status(400).json({ error: errorValidacion })
+    try {
+        const hash = await bcrypt.hash(contrasena, COSTO_HASH)
+        const representante = await RepresentanteModel.crear({ ...validaciones.normalizar(req.body), contrasena: hash, constancia, vigencia })
+        res.status(201).json(representante)
+    } catch (error) {
+        responderError(res, error)
+    }
+}
