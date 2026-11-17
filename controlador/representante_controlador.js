@@ -1,5 +1,6 @@
 const bcrypt = require("bcryptjs")
 const RepresentanteModel = require("../modelo/representante_modelo")
+const SesionModel = require("../modelo/sesion_modelo")
 const validaciones = require("../validaciones")
 
 const COSTO_HASH = 10
@@ -95,6 +96,7 @@ async function eliminarCuenta(req, res) {
         const representante = await RepresentanteModel.obtenerPorId(req.usuario.idRepresentante)
         if (!representante) return res.status(404).json({ error: "Representante no encontrado" })
         await RepresentanteModel.eliminar(req.usuario.idRepresentante)
+        await SesionModel.revocarTodas(req.usuario.idUsuario)
         res.json({ mensaje: "Cuenta eliminada" })
     } catch (error) {
         responderError(res, error)
@@ -108,6 +110,7 @@ async function eliminarRepresentante(req, res) {
         const representante = await RepresentanteModel.obtenerPorId(id)
         if (!representante) return res.status(404).json({ error: "Representante no encontrado" })
         await RepresentanteModel.eliminar(id)
+        await SesionModel.revocarTodas(representante.id_usuario)
         res.json({ mensaje: "Cuenta eliminada" })
     } catch (error) {
         responderError(res, error)

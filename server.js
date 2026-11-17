@@ -4,12 +4,15 @@ const usuarioRuta = require("./rutas/usuario_ruta")
 const habitanteRuta = require("./rutas/habitante_ruta")
 const representanteRuta = require("./rutas/representante_ruta")
 const cors = require("cors")
+const cookieParser = require("cookie-parser")
 
 const app = express()
 const PORT = process.env.PORT || 4000
 
-app.use(cors({ origin: (process.env.FRONT_URL || "http://localhost:3000").split(",").map(origen => origen.trim()) }))
+app.set("trust proxy", 1)
+app.use(cors({ origin: (process.env.FRONT_URL || "http://localhost:3000").split(",").map(origen => origen.trim()), credentials: true}))
 app.use(express.json())
+app.use(cookieParser())
 
 app.use((req, res, next) => {
     req.body ??= {}

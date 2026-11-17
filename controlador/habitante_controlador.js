@@ -1,5 +1,6 @@
 const bcrypt = require("bcryptjs")
 const HabitanteModel = require("../modelo/habitante_modelo")
+const SesionModel = require("../modelo/sesion_modelo")
 const validaciones = require("../validaciones")
 
 const COSTO_HASH = 10
@@ -69,6 +70,7 @@ async function eliminarCuenta(req, res) {
         const habitante = await HabitanteModel.obtenerPorId(req.usuario.idHabitante)
         if (!habitante) return res.status(404).json({ error: "Habitante no encontrado" })
         await HabitanteModel.eliminar(req.usuario.idHabitante)
+        await SesionModel.revocarTodas(req.usuario.idUsuario)
         res.json({ mensaje: "Cuenta eliminada" })
     } catch (error) {
         if (error.code === "23503") return res.status(409).json({ error: "No se puede eliminar la cuenta porque tiene información asociada" })
@@ -84,6 +86,7 @@ async function eliminarHabitante(req, res) {
         const habitante = await HabitanteModel.obtenerPorId(id)
         if (!habitante) return res.status(404).json({ error: "Habitante no encontrado" })
         await HabitanteModel.eliminar(id)
+        await SesionModel.revocarTodas(habitante.id_usuario)
         res.json({ mensaje: "Cuenta eliminada" })
     } catch (error) {
         if (error.code === "23503") return res.status(409).json({ error: "No se puede eliminar la cuenta porque tiene información asociada" })

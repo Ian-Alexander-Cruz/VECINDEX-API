@@ -39,12 +39,13 @@ async function obtenerPorId(id) {
 async function obtenerEstado(id) {
     const data = resolver(await supabase
         .from("musuario")
-        .select("mhabitante(id_estado), mrepresentante(id_estado), crol(nombre)")
+        .select("mhabitante(id_estado), mrepresentante(id_estado), madministrador(id_administrador), crol(nombre)")
         .eq("id_usuario", id)
         .maybeSingle())
     if (!data) return null
     return {
         id_estado: data.mhabitante?.id_estado ?? data.mrepresentante?.id_estado ?? null,
+        id_administrador: data.madministrador?.id_administrador ?? null,
         rol: data.crol?.nombre?.toLowerCase() ?? null
     }
 }
