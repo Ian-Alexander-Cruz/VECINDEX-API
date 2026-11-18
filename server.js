@@ -11,7 +11,7 @@ const app = express()
 const PORT = process.env.PORT || 4000
 
 app.set("trust proxy", 1)
-app.use(cors({ origin: (process.env.FRONT_URL || "http://localhost:3000").split(",").map(origen => origen.trim()), credentials: true}))
+app.use(cors({ origin: true, credentials: true}))
 app.use(express.json())
 app.use(cookieParser())
 
