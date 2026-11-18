@@ -3,6 +3,7 @@ const express = require("express")
 const usuarioRuta = require("./rutas/usuario_ruta")
 const habitanteRuta = require("./rutas/habitante_ruta")
 const representanteRuta = require("./rutas/representante_ruta")
+const administradorRuta = require("./rutas/administrador_ruta")
 const cors = require("cors")
 const cookieParser = require("cookie-parser")
 
@@ -26,6 +27,7 @@ app.get("/", (req, res) => {
 app.use("/api/usuario", usuarioRuta)
 app.use("/api/habitante", habitanteRuta)
 app.use("/api/representante", representanteRuta)
+app.use("/api/administrador", administradorRuta)
 
 
 app.use((req, res) => {
