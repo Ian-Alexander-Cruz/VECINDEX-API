@@ -3,6 +3,7 @@ const crypto = require("crypto")
 const supabase = require("../storage")
 const resolver = require("./resolver")
 const UsuarioModel = require("./usuario_modelo")
+const {buscarEstado} = require("./usuario_modelo")
 
 const SELECT_REPRESENTANTE = "id_representante, id_estado, constancia, vigencia, musuario(id_usuario, nombre, correo, fecha_registro), mcomunidad(id_comunidad, nombre, descripcion, ubicacion, foto, maximo_habitantes, fecha_solicitud, fecha_revision, cestado(nombre))"
 
@@ -131,4 +132,17 @@ async function eliminar(idRepresentante) {
     if (actual?.constancia) await eliminarConstancia(actual.constancia).catch(console.error)
 }
 
-module.exports = { crear, obtenerPorId, obtenerPorIdUsuario, listar, listarPorEstado, actualizar, eliminar }
+async function cambiarEstado(idRepresentante, idEstado){
+    const datos = resolver(
+        await supabase
+        .from("mrepresentante")
+        .update({ id_estado: idEstado })
+        .eq("id_representante", idRepresentante)
+        .neq("id_estado", ID_ESTADO_ELIMINADO)
+        .select("id_representante")
+        .maybeSingle()
+    )
+    return datos ? obtenerPorId(idRepresentante) : null
+}
+
+module.exports = { crear, obtenerPorId, obtenerPorIdUsuario, listar, listarPorEstado, actualizar, eliminar , buscarEstado, cambiarEstado}

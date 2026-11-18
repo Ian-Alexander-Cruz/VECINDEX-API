@@ -120,4 +120,22 @@ async function eliminarRepresentante(req, res) {
     }
 }
 
-module.exports = { registrar, obtenerPerfil, actualizarConstanciaVigencia, listarRepresentantes, listarPorEstado, obtenerRepresentante, actualizarRepresentante, eliminarCuenta, eliminarRepresentante }
+async function cambiarEstado(req, res) {
+    const id = Number(req.params.id)
+    if (!idValido(req.params.id)) return res.status(400).json({ error: "El id no es válido" })
+    try {
+        const representante = await RepresentanteModel.obtenerPorId(id)
+        if (!representante) return res.status(404).json({ error: "Representante no encontrado" })
+        const idEstado = await RepresentanteModel.buscarEstado(req.body.estado)
+        if (!idEstado) return res.status(400).json({ error: "El estado no es válido" })
+        if (idEstado !== 1) return res.status(400).json({ error: "Solo se puede aprobar un representante" })
+        if (representante.id_estado !== 3) return res.status(409).json({ error: "El representante no está pendiente" })
+        const actualizado = await RepresentanteModel.cambiarEstado(id, idEstado)
+        if (!actualizado) return res.status(404).json({ error: "Representante no encontrado" })
+        res.json(actualizado)
+    } catch (error) {
+        responderError(res, error)
+    }
+}
+
+module.exports = { registrar, obtenerPerfil, actualizarConstanciaVigencia, listarRepresentantes, listarPorEstado, obtenerRepresentante, actualizarRepresentante, eliminarCuenta, eliminarRepresentante, cambiarEstado}
