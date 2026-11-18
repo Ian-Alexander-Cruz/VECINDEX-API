@@ -60,4 +60,15 @@ async function eliminar(idHabitante) {
         .eq("id_habitante", idHabitante))
 }
 
-module.exports = { crear, obtenerPorId, obtenerPorIdUsuario, listar, listarPorEstado, eliminar }
+async function cambiarEstado(idHabitante, idEstado) {
+    const datos = resolver(await supabase
+        .from("mhabitante")
+        .update({ id_estado: idEstado })
+        .eq("id_habitante", idHabitante)
+        .neq("id_estado", ID_ESTADO_ELIMINADO)
+        .select("id_habitante")
+        .maybeSingle())
+    return datos ? obtenerPorId(idHabitante) : null
+}
+
+module.exports = { crear, obtenerPorId, obtenerPorIdUsuario, listar, listarPorEstado, eliminar, cambiarEstado }

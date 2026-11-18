@@ -5,6 +5,7 @@ const SesionModel = require("../modelo/sesion_modelo")
 const validaciones = require("../validaciones")
 
 const COSTO_HASH = 10
+const ESTADOS_HABITANTE = [1, 2, 4]
 
 async function registrar(req, res) {
     const errorValidacion = validaciones.registroHabitante(req.body)
@@ -97,4 +98,23 @@ async function eliminarHabitante(req, res) {
     }
 }
 
-module.exports = { registrar, obtenerPerfil, listarHabitantes, listarPorEstado, obtenerHabitante, eliminarCuenta, eliminarHabitante }
+async function cambiarEstado(req, res) {
+    const id = validaciones.idEntero(req.params.id)
+    if (id === null) return res.status(400).json({ error: "El id no es válido" })
+    try {
+        const habitante = await HabitanteModel.obtenerPorId(id)
+        if (!habitante) return res.status(404).json({ error: "Habitante no encontrado" })
+        const idEstado = await UsuarioModel.buscarEstado(req.body.estado)
+        if (idEstado === null) return res.status(400).json({ error: "El estado no es válido" })
+        if (!ESTADOS_HABITANTE.includes(idEstado)) return res.status(400).json({ error: "El estado no se puede aplicar a un habitante" })
+        if (habitante.id_estado === idEstado) return res.status(409).json({ error: "El habitante ya tiene ese estado" })
+        const actualizado = await HabitanteModel.cambiarEstado(id, idEstado)
+        if (!actualizado) return res.status(404).json({ error: "Habitante no encontrado" })
+        res.json(actualizado)
+    } catch (error) {
+        console.error(error)
+        res.status(500).json({ error: "Ocurrió un error interno, intenta de nuevo" })
+    }
+}
+
+module.exports = { registrar, obtenerPerfil, listarHabitantes, listarPorEstado, obtenerHabitante, eliminarCuenta, eliminarHabitante, cambiarEstado }
