@@ -1,5 +1,6 @@
 const bcrypt = require("bcryptjs")
 const RepresentanteModel = require("../modelo/representante_modelo")
+const UsuarioModel = require("../modelo/usuario_modelo")
 const SesionModel = require("../modelo/sesion_modelo")
 const validaciones = require("../validaciones")
 
@@ -19,9 +20,11 @@ async function registrar(req, res) {
     const errorValidacion = validaciones.registroRepresentante(req.body, constancia)
     if (errorValidacion) return res.status(400).json({ error: errorValidacion })
     try {
+        const { nombre, correo } = validaciones.normalizar(req.body)
+        if (await UsuarioModel.buscarPorCorreo(correo)) return res.status(409).json({ error: "El correo ya está registrado" })
         const hash = await bcrypt.hash(contrasena, COSTO_HASH)
-        const representante = await RepresentanteModel.crear({ ...validaciones.normalizar(req.body), contrasena: hash, constancia, vigencia })
-        res.status(201).json(representante)
+        const { id_representante } = await RepresentanteModel.crear({ nombre, correo, contrasena: hash, constancia, vigencia })
+        res.status(201).json(await RepresentanteModel.obtenerPorId(id_representante))
     } catch (error) {
         responderError(res, error)
     }
