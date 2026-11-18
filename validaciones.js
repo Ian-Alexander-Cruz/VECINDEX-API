@@ -14,7 +14,9 @@ const vacio = valor => valor === undefined || valor === null || String(valor).tr
 
 const primero = (...errores) => errores.find(error => error) ?? null
 
-const requerido = (valor, etiqueta) => vacio(valor) ? `${etiqueta} es obligatorio` : null
+const obligatorio = etiqueta => /^La /.test(etiqueta) ? "obligatoria" : /^Los /.test(etiqueta) ? "obligatorios" : "obligatorio"
+
+const requerido = (valor, etiqueta) => vacio(valor) ? `${etiqueta} es ${obligatorio(etiqueta)}` : null
 
 const texto = (valor, etiqueta, max) =>
     primero(requerido(valor, etiqueta), String(valor).length > max ? `${etiqueta} no puede exceder ${max} caracteres` : null)

@@ -10,7 +10,7 @@ const { DURACION_SESION, esUuid, ponerCookie, limpiarCookie, leerToken } = requi
 
 const COSTO_HASH = 10
 
-function datosPublicos({ contrasena, clave, ...usuario }) {
+function datosPublicos({ contrasena, clave, clave_activa, ...usuario }) {
     return usuario
 }
 
@@ -33,7 +33,7 @@ async function iniciarSesion(req, res, cliente) {
         const contrasenaValida = usuario && await bcrypt.compare(contrasena, usuario.contrasena)
         const rolValido = usuario && (esAdministrador ? usuario.clave === req.body.clave : usuario.rol !== "administrador")
         if (!contrasenaValida || !rolValido) return res.status(401).json({ error: "Credenciales incorrectas" })
-        const mensajeBloqueo = mensajeCuentaBloqueada(usuario.id_estado, usuario.rol)
+        const mensajeBloqueo = mensajeCuentaBloqueada(usuario.id_estado, usuario.rol, usuario.clave_activa)
         if (mensajeBloqueo) return res.status(403).json({ error: mensajeBloqueo })
 
         const idSesion = crypto.randomUUID()

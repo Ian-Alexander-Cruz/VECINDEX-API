@@ -14,7 +14,7 @@ function conRol(data) {
 async function buscarPorCorreo(correo) {
     const data = resolver(await supabase
         .from("musuario")
-        .select("id_usuario, id_rol, correo, nombre, contrasena, crol(nombre), mhabitante(id_habitante, id_estado), mrepresentante(id_representante, id_estado), madministrador(id_administrador, clave)")
+        .select("id_usuario, id_rol, correo, nombre, contrasena, crol(nombre), mhabitante(id_habitante, id_estado), mrepresentante(id_representante, id_estado), madministrador(id_administrador, clave, cclaveadministrador(estado))")
         .eq("correo", correo)
         .maybeSingle())
     if (!data) return null
@@ -26,7 +26,8 @@ async function buscarPorCorreo(correo) {
         id_representante: mrepresentante?.id_representante ?? null,
         id_administrador: madministrador?.id_administrador ?? null,
         id_estado: mhabitante?.id_estado ?? mrepresentante?.id_estado ?? null,
-        clave: madministrador?.clave ?? null
+        clave: madministrador?.clave ?? null,
+        clave_activa: madministrador ? madministrador.cclaveadministrador?.estado === true : null
     }
 }
 
@@ -39,13 +40,14 @@ async function obtenerPorId(id) {
 async function obtenerEstado(id) {
     const data = resolver(await supabase
         .from("musuario")
-        .select("mhabitante(id_estado), mrepresentante(id_estado), madministrador(id_administrador), crol(nombre)")
+        .select("mhabitante(id_estado), mrepresentante(id_estado), madministrador(id_administrador, cclaveadministrador(estado)), crol(nombre)")
         .eq("id_usuario", id)
         .maybeSingle())
     if (!data) return null
     return {
         id_estado: data.mhabitante?.id_estado ?? data.mrepresentante?.id_estado ?? null,
         id_administrador: data.madministrador?.id_administrador ?? null,
+        clave_activa: data.madministrador ? data.madministrador.cclaveadministrador?.estado === true : null,
         rol: data.crol?.nombre?.toLowerCase() ?? null
     }
 }

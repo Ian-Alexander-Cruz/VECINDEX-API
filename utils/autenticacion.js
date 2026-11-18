@@ -11,7 +11,8 @@ const MENSAJES_ESTADO = {
     5: "La cuenta fue eliminada"
 }
 
-function mensajeCuentaBloqueada(idEstado, rol) {
+function mensajeCuentaBloqueada(idEstado, rol, claveActiva) {
+    if (rol === "administrador" && claveActiva === false) return "La clave de administrador fue revocada"
     if (idEstado === null) return rol === "administrador" ? null : "La cuenta no está activa"
     if (idEstado === ID_ESTADO_NORMAL) return null
     return MENSAJES_ESTADO[idEstado] ?? "La cuenta no está activa"
@@ -37,7 +38,7 @@ async function autenticar(req, res, next) {
         req.usuario.rol = cuenta.rol
         if (cuenta.rol === "administrador" && cuenta.id_administrador === null) return res.status(401).json({error: "Token inválido o expirado"})
         if (cuenta.id_estado === null && cuenta.rol !== "administrador") return res.status(401).json({error: "Token inválido o expirado"})
-        const mensaje = mensajeCuentaBloqueada(cuenta.id_estado, cuenta.rol)
+        const mensaje = mensajeCuentaBloqueada(cuenta.id_estado, cuenta.rol, cuenta.clave_activa)
         if (mensaje) return res.status(403).json({error: mensaje})
         if (!await SesionModel.esValida(req.usuario.sid, idUsuario)) return res.status(401).json({error: "Token inválido o expirado"})
     } catch (error) {
