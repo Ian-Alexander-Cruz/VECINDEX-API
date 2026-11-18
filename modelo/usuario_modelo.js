@@ -79,4 +79,17 @@ async function eliminar(id) {
     resolver(await supabase.from("musuario").delete().eq("id_usuario", id))
 }
 
-module.exports = { buscarPorCorreo, obtenerPorId, obtenerEstado, obtenerIdRol, crear, actualizar, eliminar }
+async function buscarEstado(nombre){
+    const texto = String(nombre ?? "").trim()
+    if(!texto) return null
+    const data = resolver(
+        await supabase
+            .from("cestado")
+            .select("id_estado")
+            .ilike("nombre", texto)
+            .maybeSingle()
+    )
+    return data?.id_estado ?? null
+}
+
+module.exports = { buscarPorCorreo, obtenerPorId, obtenerEstado, obtenerIdRol, crear, actualizar, eliminar, buscarEstado}
