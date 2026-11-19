@@ -4,7 +4,6 @@ const REGEX = {
     correo: /^[a-zA-Z0-9._%+-]{1,60}@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
     contrasena: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$/,
     clave: /^[A-Z]{5}-[A-Z]{5}-[A-Z]{5}$/,
-    maximoHabitantes: /^([1-9][0-9]?|1[0-9]{2}|200)$/,
     documento: /\.(pdf|jpg|jpeg|png)$/i,
     imagen: /\.(jpg|jpeg|png)$/i,
     jpg: /\.(jpg|jpeg)$/i
@@ -22,9 +21,6 @@ const texto = (valor, etiqueta, max) =>
     primero(requerido(valor, etiqueta), String(valor).length > max ? `${etiqueta} no puede exceder ${max} caracteres` : null)
 
 const textoOpcional = (valor, etiqueta, max) => vacio(valor) ? null : texto(valor, etiqueta, max)
-
-const formato = (valor, regex, etiqueta) =>
-    primero(requerido(valor, etiqueta), regex.test(String(valor).trim()) ? null : `${etiqueta} no tiene un formato válido`)
 
 const cadena = (valor, regex, etiqueta) =>
     primero(requerido(valor, etiqueta), typeof valor === "string" && regex.test(valor.trim()) ? null : `${etiqueta} no tiene un formato válido`)
@@ -60,7 +56,10 @@ const idEntero = valor => {
     return numero >= 1 && numero <= 2147483647 ? numero : null
 }
 
-const maximoHabitantes = valor => formato(valor, REGEX.maximoHabitantes, "El máximo de habitantes")
+const maximoHabitantes = valor => primero(
+    requerido(valor, "El máximo de habitantes"),
+    idEntero(valor) !== null ? null : "El máximo de habitantes no tiene un formato válido"
+)
 
 const fechaReal = valor => {
     if (typeof valor !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false
@@ -131,11 +130,11 @@ const login = ({ correo: c, contrasena: p, clave: k }, esAdministrador = false) 
 const perfil = ({ nombre: n, correo: c, contrasena: p }) =>
     primero(nombre(n), correo(c), vacio(p) ? null : contrasena(p))
 
-const unidadHabitacional = ({ nombre: n, maximoHabitantes: m }, foto) =>
-    primero(texto(n, "El nombre de la unidad", 50), archivo(foto, REGEX.imagen, "La foto de la unidad habitacional"), maximoHabitantes(m))
+const unidadHabitacional = ({ nombre: n, ubicacion: u, maximoHabitantes: m }, foto) =>
+    primero(texto(n, "El nombre de la unidad", 50), texto(u, "La ubicación", 255), archivo(foto, REGEX.imagen, "La foto de la unidad habitacional"), maximoHabitantes(m))
 
-const editarComunidad = ({ nombre: n, maximoHabitantes: m, descripcion }, esAdministrador = false) =>
-    primero(texto(n, "El nombre", 50), maximoHabitantes(m), esAdministrador ? textoOpcional(descripcion, "La descripción", 200) : null)
+const editarComunidad = ({ nombre: n, ubicacion: u, maximoHabitantes: m, descripcion }, esAdministrador = false) =>
+    primero(texto(n, "El nombre", 50), textoOpcional(u, "La ubicación", 255), maximoHabitantes(m), esAdministrador ? textoOpcional(descripcion, "La descripción", 200) : null)
 
 const solicitudMapa = ({ descripcion }, imagen) =>
     primero(archivo(imagen, REGEX.imagen, "La imagen de la zona"), textoOpcional(descripcion, "La descripción", 1000))
