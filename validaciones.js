@@ -101,6 +101,14 @@ const documento = valor => {
     return null
 }
 
+const imagen = (valor, etiqueta) => {
+    const error = archivo(valor, REGEX.imagen, etiqueta)
+    if (error) return error
+    if (!Buffer.isBuffer(valor?.buffer) || !valor.buffer.length) return `${etiqueta} está vacía`
+    const extension = String(valor.originalname ?? valor.name).split(".").pop().toLowerCase()
+    return FIRMAS_DOCUMENTO[extension].every((byte, i) => valor.buffer[i] === byte) ? null : `${etiqueta} no coincide con su formato`
+}
+
 const coordenadas = (latitud, longitud) => {
     if (vacio(latitud) || vacio(longitud)) return "Debe seleccionar el lugar del problema en el mapa"
     const lat = Number(latitud)
@@ -131,7 +139,7 @@ const perfil = ({ nombre: n, correo: c, contrasena: p }) =>
     primero(nombre(n), correo(c), vacio(p) ? null : contrasena(p))
 
 const unidadHabitacional = ({ nombre: n, ubicacion: u, maximoHabitantes: m }, foto) =>
-    primero(texto(n, "El nombre de la unidad", 50), texto(u, "La ubicación", 255), archivo(foto, REGEX.imagen, "La foto de la unidad habitacional"), maximoHabitantes(m))
+    primero(texto(n, "El nombre de la unidad", 50), texto(u, "La ubicación", 255), imagen(foto, "La foto de la unidad habitacional"), maximoHabitantes(m))
 
 const editarComunidad = ({ nombre: n, ubicacion: u, maximoHabitantes: m, descripcion }, esAdministrador = false) =>
     primero(texto(n, "El nombre", 50), textoOpcional(u, "La ubicación", 255), maximoHabitantes(m), esAdministrador ? textoOpcional(descripcion, "La descripción", 200) : null)
@@ -177,7 +185,7 @@ const busquedaComunidad = texto_ => textoOpcional(texto_, "La búsqueda", 150)
 
 module.exports = {
     REGEX,
-    nombre, correo, normalizar, idEntero, contrasena, clave, maximoHabitantes, vigencia, documento,
+    nombre, correo, normalizar, idEntero, contrasena, clave, maximoHabitantes, vigencia, documento, imagen,
     registroHabitante, registroAdministrador, registroRepresentante, editarRepresentante,
     login, perfil, unidadHabitacional, editarComunidad, solicitudMapa,
     peticion, mensaje, publicacion, encuesta, evento, busquedaComunidad
