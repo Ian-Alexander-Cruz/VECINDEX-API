@@ -19,6 +19,8 @@ function recibirConstancia(req, res, next) {
         if (!error) return next()
         if (error.code === "LIMIT_FILE_SIZE") return res.status(400).json({ error: "La constancia no puede exceder 5 MB" })
         if (error.code === "FORMATO_INVALIDO") return res.status(400).json({ error: "El documento de constancia tiene un formato no válido" })
+        if (error.code === "LIMIT_UNEXPECTED_FILE" || error.code === "LIMIT_FILE_COUNT") return res.status(400).json({ error: "Solo se permite una constancia en el campo constancia" })
+        console.error(error)
         res.status(400).json({ error: "No se pudo procesar la constancia" })
     })
 }
