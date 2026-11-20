@@ -97,7 +97,7 @@ async function contarIntegrantes(idComunidad) {
 
 async function crear({ idRepresentante, nombre, descripcion, ubicacion, maximoHabitantes, foto }) {
     const maximo = validarMaximo(maximoHabitantes)
-    if (foto) validarFoto(foto)
+    validarFoto(foto)
     const activas = resolver(await supabase
         .from("mcomunidad")
         .select("id_comunidad")
@@ -119,13 +119,11 @@ async function crear({ idRepresentante, nombre, descripcion, ubicacion, maximoHa
         .single())
     let clave = null
     try {
-        if (foto) {
-            clave = await subirFoto(foto, id_comunidad)
-            resolver(await supabase
-                .from("mcomunidad")
-                .update({ foto: clave })
-                .eq("id_comunidad", id_comunidad))
-        }
+        clave = await subirFoto(foto, id_comunidad)
+        resolver(await supabase
+            .from("mcomunidad")
+            .update({ foto: clave })
+            .eq("id_comunidad", id_comunidad))
     } catch (error) {
         if (clave) await eliminarFoto(clave).catch(console.error)
         const { error: errorBorrado } = await supabase.from("mcomunidad").delete().eq("id_comunidad", id_comunidad)
