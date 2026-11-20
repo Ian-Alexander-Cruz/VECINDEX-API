@@ -14,24 +14,14 @@ function datosPublicos({ contrasena, clave, clave_activa, ...usuario }) {
     return usuario
 }
 
-function errorDeEntrada(body, esAdministrador) {
-    const errorValidacion = validaciones.login(body, esAdministrador)
-    if (!errorValidacion) return null
-    const errorFormato = validaciones.correo(body.correo) || (esAdministrador ? validaciones.clave(body.clave) : null)
-    return errorFormato
-        ? { status: 400, error: errorFormato }
-        : { status: 401, error: "Credenciales incorrectas" }
-}
 
 async function iniciarSesion(req, res, cliente) {
-    const esAdministrador = Boolean(req.body.clave)
-    const errorEntrada = errorDeEntrada(req.body, esAdministrador)
-    if (errorEntrada) return res.status(errorEntrada.status).json({ error: errorEntrada.error })
+
     try {
         const { contrasena } = req.body
         const usuario = await UsuarioModel.buscarPorCorreo(validaciones.normalizar(req.body).correo)
         const contrasenaValida = usuario && await bcrypt.compare(contrasena, usuario.contrasena)
-        const rolValido = usuario && (esAdministrador ? usuario.clave === req.body.clave : usuario.rol !== "administrador")
+        const rolValido = usuario &&  (usuario.rol === "administrador" || usuario.rol === "representante" || usuario.rol === "habitante")
         if (!contrasenaValida || !rolValido) return res.status(401).json({ error: "Credenciales incorrectas" })
         const mensajeBloqueo = mensajeCuentaBloqueada(usuario.id_estado, usuario.rol, usuario.clave_activa)
         if (mensajeBloqueo) return res.status(403).json({ error: mensajeBloqueo })
