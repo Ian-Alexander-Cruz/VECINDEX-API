@@ -83,7 +83,7 @@ async function eliminar(id) {
 
 async function buscarEstado(nombre){
     const texto = String(nombre ?? "").trim()
-    if(!texto) return null
+    if(!/^[A-Za-z]+$/.test(texto)) return null
     const data = resolver(
         await supabase
             .from("cestado")
