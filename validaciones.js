@@ -145,8 +145,23 @@ const perfil = ({ nombre: n, correo: c, contrasena: p }) =>
 const unidadHabitacional = ({ nombre: n, ubicacion: u, maximoHabitantes: m }, foto) =>
     primero(texto(n, "El nombre de la unidad", 50), texto(u, "La ubicación", 255), imagen(foto, "La foto de la unidad habitacional"), maximoHabitantes(m))
 
-const editarComunidad = ({ nombre: n, ubicacion: u, maximoHabitantes: m, descripcion }, esAdministrador = false) =>
-    primero(texto(n, "El nombre", 50), textoOpcional(u, "La ubicación", 255), maximoHabitantes(m), esAdministrador ? textoOpcional(descripcion, "La descripción", 200) : null)
+const editarComunidad = ({ nombre: n, ubicacion: u, maximoHabitantes: m, descripcion }, foto, esAdministrador = false) => {
+    const hayDatos = [n, u, m].some(valor => !vacio(valor)) || (esAdministrador && descripcion !== undefined) || Boolean(foto)
+    return primero(
+        hayDatos ? null : "No hay datos para actualizar",
+        textoOpcional(n, "El nombre", 50),
+        textoOpcional(u, "La ubicación", 255),
+        vacio(m) ? null : maximoHabitantes(m),
+        esAdministrador ? textoOpcional(descripcion, "La descripción", 200) : null
+    )
+}
+
+const normalizarComunidad = ({ nombre: n, ubicacion: u, maximoHabitantes: m, descripcion }) => ({
+    nombre: vacio(n) ? undefined : n.trim(),
+    ubicacion: vacio(u) ? undefined : u.trim(),
+    maximoHabitantes: vacio(m) ? undefined : m,
+    descripcion: descripcion === undefined ? undefined : vacio(descripcion) ? null : descripcion.trim()
+})
 
 const solicitudMapa = ({ descripcion }, imagen) =>
     primero(archivo(imagen, REGEX.imagen, "La imagen de la zona"), textoOpcional(descripcion, "La descripción", 1000))
@@ -191,6 +206,6 @@ module.exports = {
     REGEX,
     nombre, correo, normalizar, idEntero, contrasena, clave, maximoHabitantes, vigencia, documento, imagen,
     registroHabitante, registroAdministrador, registroRepresentante, editarRepresentante,
-    login, perfil, unidadHabitacional, editarComunidad, solicitudMapa,
+    login, perfil, unidadHabitacional, editarComunidad, normalizarComunidad, solicitudMapa,
     peticion, mensaje, publicacion, encuesta, evento, busquedaComunidad
 }
