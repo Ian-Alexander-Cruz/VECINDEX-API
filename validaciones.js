@@ -18,7 +18,11 @@ const obligatorio = etiqueta => /^La /.test(etiqueta) ? "obligatoria" : /^Los /.
 const requerido = (valor, etiqueta) => vacio(valor) ? `${etiqueta} es ${obligatorio(etiqueta)}` : null
 
 const texto = (valor, etiqueta, max) =>
-    primero(requerido(valor, etiqueta), String(valor).length > max ? `${etiqueta} no puede exceder ${max} caracteres` : null)
+    primero(
+        requerido(valor, etiqueta),
+        typeof valor === "string" ? null : `${etiqueta} no tiene un formato válido`,
+        String(valor).length > max ? `${etiqueta} no puede exceder ${max} caracteres` : null
+    )
 
 const textoOpcional = (valor, etiqueta, max) => vacio(valor) ? null : texto(valor, etiqueta, max)
 
