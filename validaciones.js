@@ -6,7 +6,6 @@ const REGEX = {
     clave: /^[A-Z]{5}-[A-Z]{5}-[A-Z]{5}$/,
     documento: /\.(pdf|jpg|jpeg|png)$/i,
     imagen: /\.(jpg|jpeg|png)$/i,
-    jpg: /\.(jpg|jpeg)$/i,
     geojson: /\.(geojson|json)$/i
 }
 
@@ -137,11 +136,6 @@ const coordenadas = (latitud, longitud) => {
     return lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180 ? null : "La ubicación seleccionada no es válida"
 }
 
-const evidencias = lista => {
-    if (!Array.isArray(lista) || !lista.length) return "La evidencia fotográfica es obligatoria"
-    return primero(...lista.map(item => archivo(item, REGEX.jpg, "La evidencia fotográfica")))
-}
-
 const registroHabitante = ({ nombre: n, correo: c, contrasena: p }) => primero(nombre(n), correo(c), contrasena(p))
 
 const registroAdministrador = ({ clave: k, nombre: n, correo: c, contrasena: p }) =>
@@ -183,15 +177,22 @@ const normalizarComunidad = ({ nombre: n, ubicacion: u, maximoHabitantes: m, des
 const solicitudMapa = ({ descripcion }, imagen) =>
     primero(archivo(imagen, REGEX.imagen, "La imagen de la zona"), textoOpcional(descripcion, "La descripción", 1000))
 
-const peticion = ({ idTipoProblema, titulo, descripcion, ubicacion, detalleUbicacion, latitud, longitud }, fotos, conMapa) =>
+const MAXIMO_EVIDENCIAS = 5
+
+const peticion = ({ idTipoProblema, titulo, descripcion, ubicacion, detalleUbicacion, latitud, longitud }, fotos = []) =>
     primero(
         requerido(idTipoProblema, "El tipo de problema"),
         texto(titulo, "El título", 50),
+        sinEtiquetas(titulo, "El título"),
         texto(descripcion, "La descripción", 100),
+        sinEtiquetas(descripcion, "La descripción"),
         texto(ubicacion, "La ubicación", 100),
-        texto(detalleUbicacion, "Los detalles de la ubicación", 200),
-        conMapa ? coordenadas(latitud, longitud) : null,
-        evidencias(fotos)
+        sinEtiquetas(ubicacion, "La ubicación"),
+        textoOpcional(detalleUbicacion, "Los detalles de la ubicación", 200),
+        sinEtiquetas(detalleUbicacion, "Los detalles de la ubicación"),
+        vacio(latitud) && vacio(longitud) ? null : coordenadas(latitud, longitud),
+        fotos.length > MAXIMO_EVIDENCIAS ? `No se pueden adjuntar más de ${MAXIMO_EVIDENCIAS} evidencias` : null,
+        ...fotos.map(foto => imagen(foto, "La evidencia"))
     )
 
 const mensaje = contenido => texto(contenido, "El mensaje", 200)
