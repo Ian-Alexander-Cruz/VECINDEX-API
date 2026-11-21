@@ -99,13 +99,18 @@ async function aceptar(idIntegrante, idComunidad) {
         .eq("id_estado", ID_ESTADO_NORMAL)
         .maybeSingle())
     if (!comunidad) throw errorConCodigo("La comunidad no está disponible", "COMUNIDAD_NO_DISPONIBLE")
-    // TODO: el conteo y el update no son atómicos; dos aceptaciones simultáneas pueden pasar el cupo. Para cerrarlo haría falta una RPC o un trigger en Supabase.
     const integrantes = await ComunidadModel.contarIntegrantes(idComunidad)
     if (integrantes >= comunidad.maximo_habitantes) throw errorConCodigo("La comunidad ya alcanzó su máximo de habitantes", "CUPO_LLENO")
-    const fila = await actualizarFila(idIntegrante, idComunidad, [ID_ESTADO_PENDIENTE], {
-        id_estado: ID_ESTADO_NORMAL,
-        fecha_ingreso: new Date().toISOString()
-    })
+    let fila
+    try {
+        fila = await actualizarFila(idIntegrante, idComunidad, [ID_ESTADO_PENDIENTE], {
+            id_estado: ID_ESTADO_NORMAL,
+            fecha_ingreso: new Date().toISOString()
+        })
+    } catch (error) {
+        if (error.code === "VX001") throw errorConCodigo("La comunidad ya alcanzó su máximo de habitantes", "CUPO_LLENO")
+        throw error
+    }
     return fila ? obtenerPorId(idIntegrante, idComunidad) : null
 }
 
