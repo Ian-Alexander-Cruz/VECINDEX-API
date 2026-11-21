@@ -212,6 +212,7 @@ async function actualizar(idComunidad, { nombre, descripcion, ubicacion, maximoH
         }
     } catch (error) {
         if (clave) await eliminarFoto(clave).catch(console.error)
+        if (error.code === "VX002") throw errorConCodigo("El máximo de habitantes no puede ser menor a los integrantes actuales", "MAXIMO_INSUFICIENTE")
         throw error
     }
     if (!actualizado) {
