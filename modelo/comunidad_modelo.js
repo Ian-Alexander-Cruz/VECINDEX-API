@@ -261,7 +261,33 @@ async function rechazar(idComunidad) {
     return await finalizar(idComunidad, ID_ESTADO_RECHAZADO, [ID_ESTADO_PENDIENTE]) ? obtenerPorId(idComunidad) : null
 }
 
+async function asignarRepresentante(idComunidad, idRepresentante) {
+    const representante = resolver(await supabase
+        .from("mrepresentante")
+        .select("id_representante")
+        .eq("id_representante", idRepresentante)
+        .eq("id_estado", ID_ESTADO_NORMAL)
+        .maybeSingle())
+    if (!representante) throw errorConCodigo("El representante no está disponible", "REPRESENTANTE_NO_DISPONIBLE")
+    const activas = resolver(await supabase
+        .from("mcomunidad")
+        .select("id_comunidad")
+        .eq("id_representante", idRepresentante)
+        .in("id_estado", ESTADOS_ACTIVOS)
+        .neq("id_comunidad", idComunidad)
+        .limit(1))
+    if (activas.length) throw errorConCodigo("El representante ya tiene una comunidad activa", "COMUNIDAD_EXISTENTE")
+    const fila = resolver(await supabase
+        .from("mcomunidad")
+        .update({ id_representante: idRepresentante, id_estado: ID_ESTADO_NORMAL, fecha_revision: new Date().toISOString() })
+        .eq("id_comunidad", idComunidad)
+        .in("id_estado", [ID_ESTADO_NORMAL, ID_ESTADO_SUSPENDIDO])
+        .select("id_comunidad")
+        .maybeSingle())
+    return fila ? obtenerPorId(idComunidad) : null
+}
+
 module.exports = {
     crear, obtenerPorId, obtenerPorRepresentante, listar, listarPorEstado, listarPendientes,
-    buscarPorNombre, contarIntegrantes, actualizar, cambiarEstado, eliminar, rechazar
+    buscarPorNombre, contarIntegrantes, actualizar, cambiarEstado, eliminar, rechazar, asignarRepresentante
 }

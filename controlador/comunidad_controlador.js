@@ -248,9 +248,35 @@ async function eliminarComunidad(req, res) {
     }
 }
 
+async function asignarRepresentante(req, res) {
+    const id = validaciones.idEntero(req.params.id)
+    if (id === null) return res.status(400).json({ error: "El id no es válido" })
+    const idRepresentante = validaciones.idEntero(req.body.idRepresentante)
+    if (idRepresentante === null) return res.status(400).json({ error: "El id del representante no es válido" })
+    try {
+        const comunidad = await ComunidadModel.obtenerPorId(id)
+        if (!comunidad) return res.status(404).json({ error: "Comunidad no encontrada" })
+        if (comunidad.id_estado !== ID_ESTADO_NORMAL && comunidad.id_estado !== ID_ESTADO_SUSPENDIDO) {
+            return res.status(409).json({ error: "La comunidad no permite cambiar de representante en su estado actual" })
+        }
+        const actualizada = await ComunidadModel.asignarRepresentante(id, idRepresentante)
+        if (!actualizada) return res.status(409).json({ error: "La comunidad no permite cambiar de representante en su estado actual" })
+        res.json(actualizada)
+    } catch (error) {
+        console.error(error)
+        if (error.code === "REPRESENTANTE_NO_DISPONIBLE") {
+            return res.status(404).json({ error: "Representante no encontrado o no está activo" })
+        }
+        if (error.code === "COMUNIDAD_EXISTENTE" || error.code === "23505") {
+            return res.status(409).json({ error: "El representante ya tiene una comunidad activa" })
+        }
+        res.status(500).json({ error: errorServer })
+    }
+}
+
 module.exports = {
     crearComunidad, obtenerMiComunidad, actualizarMiComunidad, eliminarMiComunidad,
     listarComunidades, buscarComunidades, obtenerComunidad,
     listarPendientes, listarPorEstado, actualizarComunidad,
-    cambiarEstado, rechazarComunidad, eliminarComunidad
+    cambiarEstado, rechazarComunidad, eliminarComunidad, asignarRepresentante
 }

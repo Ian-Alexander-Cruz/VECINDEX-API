@@ -18,5 +18,6 @@ router.put("/:id", autenticar, soloRol("administrador"), recibirFotoComunidad, c
 router.delete("/:id", autenticar, soloRol("administrador"), comunidades.eliminarComunidad)
 router.put("/:id/estado", autenticar, soloRol("administrador"), comunidades.cambiarEstado)
 router.put("/:id/rechazar", autenticar, soloRol("administrador"), comunidades.rechazarComunidad)
+router.put("/:id/representante", autenticar, soloRol("administrador"), comunidades.asignarRepresentante)
 
 module.exports = router
