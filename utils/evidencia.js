@@ -63,4 +63,15 @@ function recibirMapa(req, res, next) {
     })
 }
 
-module.exports = { recibirFotoComunidad, recibirImagenZona, recibirMapa, LIMITE_FOTO, LIMITE_GEOJSON }
+function recibirImagenPublicacion(req, res, next) {
+    subidaImagenZona.single("imagen")(req, res, error => {
+        if (!error) return next()
+        if (error.code === "LIMIT_FILE_SIZE") return res.status(400).json({ error: "La imagen no puede exceder 5 MB" })
+        if (error.code === "FORMATO_INVALIDO") return res.status(400).json({ error: "La imagen tiene un formato no válido" })
+        if (error.code === "LIMIT_UNEXPECTED_FILE" || error.code === "LIMIT_FILE_COUNT") return res.status(400).json({ error: "Solo se permite una imagen en el campo imagen" })
+        console.error(error)
+        res.status(400).json({ error: "No se pudo procesar la imagen" })
+    })
+}
+
+module.exports = { recibirFotoComunidad, recibirImagenZona, recibirMapa, recibirImagenPublicacion, LIMITE_FOTO, LIMITE_GEOJSON }
