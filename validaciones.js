@@ -197,7 +197,7 @@ const mensaje = contenido => texto(contenido, "El mensaje", 200)
 const publicacion = ({ titulo, descripcion, idEstatus }, imagen) =>
     primero(
         texto(titulo, "El título", 150),
-        requerido(descripcion, "La descripción"),
+        texto(descripcion, "La descripción", 1000),
         requerido(idEstatus, "El estatus"),
         vacio(imagen) ? null : archivo(imagen, REGEX.imagen, "La imagen")
     )
