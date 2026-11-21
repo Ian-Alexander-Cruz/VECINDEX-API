@@ -138,7 +138,17 @@ async function silenciar(idIntegrante, idComunidad, silenciado) {
     return fila ? obtenerPorId(idIntegrante, idComunidad) : null
 }
 
+async function esIntegrante(idComunidad, idHabitante) {
+    return Boolean(resolver(await supabase
+        .from("dintegrante")
+        .select("id_integrante")
+        .eq("id_comunidad", idComunidad)
+        .eq("id_habitante", idHabitante)
+        .eq("id_estado", ID_ESTADO_NORMAL)
+        .limit(1)).length)
+}
+
 module.exports = {
-    obtenerPorId, listarIntegrantes, listarSolicitudes, solicitar,
+    obtenerPorId, listarIntegrantes, listarSolicitudes, solicitar, esIntegrante,
     aceptar, rechazar, eliminar, salir, silenciar
 }
