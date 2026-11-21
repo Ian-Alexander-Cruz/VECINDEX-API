@@ -206,9 +206,20 @@ const publicacion = ({ titulo, descripcion, idEstatus }, imagen) =>
         vacio(imagen) ? null : archivo(imagen, REGEX.imagen, "La imagen")
     )
 
-const encuesta = ({ titulo, opciones }) => {
+const MAXIMO_OPCIONES_ENCUESTA = 20
+
+const encuesta = ({ titulo, opciones, fechaCierre }) => {
     if (!Array.isArray(opciones) || opciones.length < 2) return "La encuesta necesita al menos 2 opciones"
-    return primero(texto(titulo, "El título", 150), ...opciones.map(opcion => texto(opcion, "La opción", 120)))
+    if (opciones.length > MAXIMO_OPCIONES_ENCUESTA) return `La encuesta no puede tener más de ${MAXIMO_OPCIONES_ENCUESTA} opciones`
+    const error = primero(
+        texto(titulo, "El título", 150),
+        sinEtiquetas(titulo, "El título"),
+        ...opciones.map(opcion => primero(texto(opcion, "La opción", 120), sinEtiquetas(opcion, "La opción"))),
+        vacio(fechaCierre) ? null : fecha(fechaCierre, "La fecha de cierre")
+    )
+    if (error) return error
+    const unicas = new Set(opciones.map(opcion => opcion.trim().toLowerCase()))
+    return unicas.size === opciones.length ? null : "Las opciones no pueden repetirse"
 }
 
 const evento = ({ titulo, descripcion, idTipoEvento, fechaEvento }) =>
