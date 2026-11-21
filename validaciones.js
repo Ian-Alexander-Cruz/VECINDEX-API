@@ -6,7 +6,8 @@ const REGEX = {
     clave: /^[A-Z]{5}-[A-Z]{5}-[A-Z]{5}$/,
     documento: /\.(pdf|jpg|jpeg|png)$/i,
     imagen: /\.(jpg|jpeg|png)$/i,
-    jpg: /\.(jpg|jpeg)$/i
+    jpg: /\.(jpg|jpeg)$/i,
+    geojson: /\.(geojson|json)$/i
 }
 
 const vacio = valor => valor === undefined || valor === null || String(valor).trim() === ""
@@ -113,6 +114,20 @@ const imagen = (valor, etiqueta) => {
     return FIRMAS_DOCUMENTO[extension].every((byte, i) => valor.buffer[i] === byte) ? null : `${etiqueta} no coincide con su formato`
 }
 
+const TIPOS_GEOJSON = ["FeatureCollection", "Feature", "Point", "MultiPoint", "LineString", "MultiLineString", "Polygon", "MultiPolygon", "GeometryCollection"]
+
+const geojson = (valor, etiqueta = "El archivo del mapa") => {
+    const error = archivo(valor, REGEX.geojson, etiqueta)
+    if (error) return error
+    if (!Buffer.isBuffer(valor?.buffer) || !valor.buffer.length) return `${etiqueta} está vacío`
+    try {
+        const contenido = JSON.parse(valor.buffer.toString("utf8"))
+        return TIPOS_GEOJSON.includes(contenido?.type) ? null : `${etiqueta} no es un GeoJSON válido`
+    } catch {
+        return `${etiqueta} no es un GeoJSON válido`
+    }
+}
+
 const coordenadas = (latitud, longitud) => {
     if (vacio(latitud) || vacio(longitud)) return "Debe seleccionar el lugar del problema en el mapa"
     const lat = Number(latitud)
@@ -204,7 +219,7 @@ const busquedaComunidad = texto_ => textoOpcional(texto_, "La búsqueda", 150)
 
 module.exports = {
     REGEX,
-    nombre, correo, normalizar, idEntero, contrasena, clave, maximoHabitantes, vigencia, documento, imagen,
+    nombre, correo, normalizar, idEntero, contrasena, clave, maximoHabitantes, vigencia, documento, imagen, geojson,
     registroHabitante, registroAdministrador, registroRepresentante, editarRepresentante,
     login, perfil, unidadHabitacional, editarComunidad, normalizarComunidad, solicitudMapa,
     peticion, mensaje, publicacion, encuesta, evento, busquedaComunidad
