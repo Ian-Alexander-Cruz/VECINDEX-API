@@ -9,6 +9,7 @@ const integranteRuta = require("./rutas/integrante_ruta")
 const mapaRuta = require("./rutas/mapa_ruta")
 const publicacionRuta = require("./rutas/publicacion_ruta")
 const eventoRuta = require("./rutas/evento_ruta")
+const encuestaRuta = require("./rutas/encuesta_ruta")
 const cors = require("cors")
 const cookieParser = require("cookie-parser")
 
@@ -38,6 +39,7 @@ app.use("/api/integrante", integranteRuta)
 app.use("/api/mapa", mapaRuta)
 app.use("/api/publicacion", publicacionRuta)
 app.use("/api/evento", eventoRuta)
+app.use("/api/encuesta", encuestaRuta)
 
 
 app.use((req, res) => {
