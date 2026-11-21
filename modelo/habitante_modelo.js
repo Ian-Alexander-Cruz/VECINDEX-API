@@ -30,7 +30,6 @@ async function crear({ nombre, correo, contrasena }) {
         .select("id_habitante")
         .single()
     if (error) {
-        // Si el rollback también falla, se conserva el error original del insert
         await UsuarioModel.eliminar(usuario.id_usuario).catch(() => {})
         throw error
     }
