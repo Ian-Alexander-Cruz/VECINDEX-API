@@ -27,6 +27,8 @@ const texto = (valor, etiqueta, max) =>
 
 const textoOpcional = (valor, etiqueta, max) => vacio(valor) ? null : texto(valor, etiqueta, max)
 
+const sinEtiquetas = (valor, etiqueta) => typeof valor === "string" && /[<>]/.test(valor) ? `${etiqueta} no puede contener < ni >` : null
+
 const cadena = (valor, regex, etiqueta) =>
     primero(requerido(valor, etiqueta), typeof valor === "string" && regex.test(valor.trim()) ? null : `${etiqueta} no tiene un formato válido`)
 
@@ -197,7 +199,9 @@ const mensaje = contenido => texto(contenido, "El mensaje", 200)
 const publicacion = ({ titulo, descripcion, idEstatus }, imagen) =>
     primero(
         texto(titulo, "El título", 150),
+        sinEtiquetas(titulo, "El título"),
         texto(descripcion, "La descripción", 1000),
+        sinEtiquetas(descripcion, "La descripción"),
         requerido(idEstatus, "El estatus"),
         vacio(imagen) ? null : archivo(imagen, REGEX.imagen, "La imagen")
     )
@@ -210,9 +214,11 @@ const encuesta = ({ titulo, opciones }) => {
 const evento = ({ titulo, descripcion, idTipoEvento, fechaEvento }) =>
     primero(
         texto(titulo, "El título", 150),
+        sinEtiquetas(titulo, "El título"),
         requerido(idTipoEvento, "El tipo de evento"),
         fecha(fechaEvento, "La fecha del evento"),
-        textoOpcional(descripcion, "La descripción", 1000)
+        textoOpcional(descripcion, "La descripción", 1000),
+        sinEtiquetas(descripcion, "La descripción")
     )
 
 const busquedaComunidad = texto_ => textoOpcional(texto_, "La búsqueda", 150)
