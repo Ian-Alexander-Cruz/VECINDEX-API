@@ -108,6 +108,7 @@ async function crear({ idRepresentante, nombre, descripcion, ubicacion, maximoHa
     const { id_comunidad } = resolver(await supabase
         .from("mcomunidad")
         .insert({
+            id_comunidad: crypto.randomUUID(),
             id_representante: idRepresentante,
             id_estado: ID_ESTADO_PENDIENTE,
             nombre,
