@@ -53,10 +53,11 @@ function aplanarComunidad({ cestado, ...comunidad }) {
 }
 
 function aplanar({ musuario, mcomunidad, ...representante }) {
+    const fila = Array.isArray(mcomunidad) ? mcomunidad[0] : mcomunidad
     return {
         ...representante,
         ...musuario,
-        comunidad: mcomunidad ? aplanarComunidad(mcomunidad) : null
+        comunidad: fila ? aplanarComunidad(fila) : null
     }
 }
 
