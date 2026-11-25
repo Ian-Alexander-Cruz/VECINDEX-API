@@ -2,22 +2,26 @@ const supabase = require("../storage")
 const resolver = require("./resolver")
 const UsuarioModel = require("./usuario_modelo")
 
-const SELECT_HABITANTE = "id_habitante, id_estado, musuario(id_usuario, nombre, correo, fecha_registro), dintegrante(id_integrante, id_comunidad, silenciado, cestado(nombre), mcomunidad(nombre))"
-
+const SELECT_HABITANTE = "id_habitante, id_estado, musuario(id_usuario, nombre, correo, fecha_registro), dintegrante(id_integrante, id_estado, id_comunidad, silenciado, fecha_solicitud, cestado(nombre), mcomunidad(nombre))"
 const ID_ESTADO_NORMAL = 1
 const ID_ESTADO_ELIMINADO = 5
 
 function aplanar({ musuario, dintegrante, ...habitante }) {
+    const filas = dintegrante
+        .filter(({cestado, mcomunidad}) => cestado && mcomunidad)
+        .map(({cestado, mcomunidad, ...membresia}) => ({
+            ...membresia,
+            estado: cestado.nombre,
+            comunidad: mcomunidad.nombre,
+        }))
+
+    const membresias = filas.filter(({id_estado}) => id_estado === ID_ESTADO_NORMAL)
     return {
         ...habitante,
         ...musuario,
-        membresias: dintegrante
-            .filter(({ cestado, mcomunidad }) => cestado && mcomunidad)
-            .map(({ cestado, mcomunidad, ...membresia }) => ({
-                ...membresia,
-                estado: cestado.nombre,
-                comunidad: mcomunidad.nombre
-            }))
+        tiene_comunidad: membresias.length > 0,
+        membresias,
+        solicitudes: filas.filter(({id_estado}) => [3, 6].includes(id_estado))
     }
 }
 
