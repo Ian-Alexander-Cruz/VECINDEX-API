@@ -104,4 +104,27 @@ async function editarPerfil(req, res) {
     }
 }
 
-module.exports = { loginMovil, loginWeb, cerrarSesion, obtenerPerfil, editarPerfil }
+async function editarUsuario(req, res) {
+    const id = validaciones.idEntero(req.params.id)
+    if (id === null) return res.status(400).json({ error: "El id no es válido" })
+    const errorValidacion = validaciones.perfil(req.body)
+    if (errorValidacion) return res.status(400).json({ error: errorValidacion })
+    try {
+        const actual = await UsuarioModel.obtenerPorId(id)
+        if (!actual) return res.status(404).json({ error: "Usuario no encontrado" })
+        if (actual.rol === "administrador" && id !== req.usuario.idUsuario) return res.status(403).json({ error: "No puedes editar a otro administrador" })
+        const { contrasena } = req.body
+        const { nombre, correo } = validaciones.normalizar(req.body)
+        const hash = contrasena ? await bcrypt.hash(contrasena, COSTO_HASH) : undefined
+        const usuario = await UsuarioModel.actualizar(id, { nombre, correo, contrasena: hash })
+        if (!usuario) return res.status(404).json({ error: "Usuario no encontrado" })
+        if (hash) await SesionModel.revocarTodas(id)
+        res.json(usuario)
+    } catch (error) {
+        if (error.code === "23505") return res.status(409).json({ error: "El correo ya está registrado" })
+        console.error(error)
+        res.status(500).json({ error: "Ocurrió un error interno, intenta de nuevo" })
+    }
+}
+
+module.exports = { loginMovil, loginWeb, cerrarSesion, obtenerPerfil, editarPerfil, editarUsuario}
