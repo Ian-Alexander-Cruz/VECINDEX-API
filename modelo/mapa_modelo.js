@@ -131,6 +131,20 @@ async function crear({ idComunidad, detalles, imagen }) {
     }
 }
 
+async function obtenerMapaAtendido(idComunidad) {
+    const data = resolver(await supabase
+        .from("esolicitudmapa")
+        .select("archivos_mapa")
+        .eq("id_comunidad", idComunidad)
+        .eq("id_estatus", ID_ESTATUS_ATENDIDA)
+        .not("archivos_mapa", "is", null)
+        .order("fecha_cierre", {ascending:false})
+        .limit(1)
+        .maybeSingle()
+    )
+    return data ? (await firmar([data])) [0].archivos_mapa : null;
+}
+
 async function actualizar(idSolicitud, filtros, cambios) {
     let consulta = supabase.from("esolicitudmapa").update(cambios).eq("id_solicitud_mapa", idSolicitud)
     for (const [columna, valor] of Object.entries(filtros)) consulta = consulta.eq(columna, valor)
@@ -176,5 +190,6 @@ const terminar = (idSolicitud, idComunidad) =>
 
 module.exports = {
     obtenerPorId, listarPorComunidad, listar, crear,
-    aceptar, subirMapa, solicitarModificacion, terminar
+    aceptar, subirMapa, solicitarModificacion, terminar,
+    obtenerMapaAtendido
 }

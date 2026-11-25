@@ -13,5 +13,6 @@ router.put("/:id/aceptar", autenticar, soloRol("administrador"), mapas.aceptarSo
 router.put("/:id/mapa", autenticar, soloRol("administrador"), recibirMapa, mapas.subirMapa)
 router.put("/:id/modificacion", autenticar, soloRol("representante"), mapas.solicitarModificacion)
 router.put("/:id/terminar", autenticar, soloRol("representante"), mapas.terminarSolicitud)
+router.get("/comunidad/:idComunidad", autenticar, soloRol("habitante", "representante"), mapas.obtenerMapaComunidad)
 
 module.exports = router
