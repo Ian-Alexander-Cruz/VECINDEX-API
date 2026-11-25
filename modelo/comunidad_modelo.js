@@ -4,7 +4,7 @@ const supabase = require("../storage")
 const resolver = require("./resolver")
 const validaciones = require("../validaciones")
 
-const SELECT_COMUNIDAD = "id_comunidad, id_representante, id_estado, nombre, descripcion, ubicacion, foto, maximo_habitantes, fecha_solicitud, fecha_revision, cestado(nombre)"
+const SELECT_COMUNIDAD = "id_comunidad, id_representante, id_estado, nombre, descripcion, ubicacion, foto, maximo_habitantes, codigo, fecha_solicitud, fecha_revision, cestado(nombre)"
 
 const BUCKET_EVIDENCIAS = process.env.SUPABASE_BUCKET_EVIDENCIAS || "evidencias"
 const CARPETA_COMUNIDAD = "comunidad"
@@ -108,7 +108,6 @@ async function crear({ idRepresentante, nombre, descripcion, ubicacion, maximoHa
     const { id_comunidad } = resolver(await supabase
         .from("mcomunidad")
         .insert({
-            id_comunidad: crypto.randomUUID(),
             id_representante: idRepresentante,
             id_estado: ID_ESTADO_PENDIENTE,
             nombre,
