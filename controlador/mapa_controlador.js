@@ -1,6 +1,7 @@
 const MapaModel = require("../modelo/mapa_modelo")
 const ComunidadModel = require("../modelo/comunidad_modelo")
 const validaciones = require("../validaciones")
+const IntegranteModel = require("../modelo/integrante_modelo")
 
 const ID_ESTATUS_PENDIENTE = 1
 const ID_ESTATUS_EN_REVISION = 2
@@ -92,6 +93,23 @@ async function aceptarSolicitud(req, res) {
     }
 }
 
+async function obtenerMapaComunidad(req, res) {
+    const idComunidad = validaciones.idEntero(req.params.idComunidad)
+    if(idComunidad === null) return res.status(400).json({error: "El id no es válido"})
+    try {
+        const permitido = req.usuario.rol === "representante"
+            ? (await ComunidadModel.obtenerPorRepresentante(req.usuario.idRepresentante))?.id_comunidad === idComunidad
+            : await IntegranteModel.esIntegrante(idComunidad, req.usuario.idHabitante)
+        if (!permitido) return res.status(403).json({ error: "No perteneces a esta comunidad" })
+        const geojson = await MapaModel.obtenerMapaAtendido(idComunidad)
+        if(!geojson) return res.status(404).json({error: "La comunidad todavía no tiene mapa"})
+        res.json({geojson})
+    }catch(error){
+        console.error(error)
+        res.status(500).json({ error: errorServer })
+    }
+}
+
 async function subirMapa(req, res) {
     const id = validaciones.idEntero(req.params.id)
     if (id === null) return res.status(400).json({ error: "El id no es válido" })
@@ -158,5 +176,6 @@ async function terminarSolicitud(req, res) {
 
 module.exports = {
     crearSolicitud, listarMisSolicitudes, listarSolicitudes, obtenerSolicitud,
-    aceptarSolicitud, subirMapa, solicitarModificacion, terminarSolicitud
+    aceptarSolicitud, subirMapa, solicitarModificacion, terminarSolicitud,
+    obtenerMapaComunidad
 }

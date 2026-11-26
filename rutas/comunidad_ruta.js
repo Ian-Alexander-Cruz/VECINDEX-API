@@ -9,7 +9,6 @@ router.post("/", autenticar, soloRol("representante"), recibirFotoComunidad, com
 router.get("/perfil", autenticar, soloRol("representante"), comunidades.obtenerMiComunidad)
 router.put("/perfil", autenticar, soloRol("representante"), recibirFotoComunidad, comunidades.actualizarMiComunidad)
 router.delete("/perfil", autenticar, soloRol("representante"), comunidades.eliminarMiComunidad)
-router.get("/disponibles", autenticar, soloRol("representante"), comunidades.listarDisponibles)
 router.get("/", autenticar, comunidades.listarComunidades)
 router.get("/buscar", autenticar, comunidades.buscarComunidades)
 router.get("/pendientes", autenticar, soloRol("administrador"), comunidades.listarPendientes)
@@ -20,6 +19,5 @@ router.delete("/:id", autenticar, soloRol("administrador"), comunidades.eliminar
 router.put("/:id/estado", autenticar, soloRol("administrador"), comunidades.cambiarEstado)
 router.put("/:id/rechazar", autenticar, soloRol("administrador"), comunidades.rechazarComunidad)
 router.put("/:id/representante", autenticar, soloRol("administrador"), comunidades.asignarRepresentante)
-router.put("/:id/unirme", autenticar, soloRol("representante"), comunidades.unirmeAComunidad)
 
 module.exports = router
