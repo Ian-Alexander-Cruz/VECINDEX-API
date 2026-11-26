@@ -3,13 +3,24 @@ const express = require("express")
 const usuarioRuta = require("./rutas/usuario_ruta")
 const habitanteRuta = require("./rutas/habitante_ruta")
 const representanteRuta = require("./rutas/representante_ruta")
+const administradorRuta = require("./rutas/administrador_ruta")
+const comunidadRuta = require("./rutas/comunidad_ruta")
+const integranteRuta = require("./rutas/integrante_ruta")
+const mapaRuta = require("./rutas/mapa_ruta")
+const publicacionRuta = require("./rutas/publicacion_ruta")
+const eventoRuta = require("./rutas/evento_ruta")
+const encuestaRuta = require("./rutas/encuesta_ruta")
+const peticionRuta = require("./rutas/peticion_ruta")
 const cors = require("cors")
+const cookieParser = require("cookie-parser")
 
 const app = express()
 const PORT = process.env.PORT || 4000
 
-app.use(cors({ origin: (process.env.FRONT_URL || "http://localhost:3000").split(",").map(origen => origen.trim()) }))
+app.set("trust proxy", 1)
+app.use(cors({ origin: true, credentials: true}))
 app.use(express.json())
+app.use(cookieParser())
 
 app.use((req, res, next) => {
     req.body ??= {}
@@ -23,6 +34,14 @@ app.get("/", (req, res) => {
 app.use("/api/usuario", usuarioRuta)
 app.use("/api/habitante", habitanteRuta)
 app.use("/api/representante", representanteRuta)
+app.use("/api/administrador", administradorRuta)
+app.use("/api/comunidad", comunidadRuta)
+app.use("/api/integrante", integranteRuta)
+app.use("/api/mapa", mapaRuta)
+app.use("/api/publicacion", publicacionRuta)
+app.use("/api/evento", eventoRuta)
+app.use("/api/encuesta", encuestaRuta)
+app.use("/api/peticion", peticionRuta)
 
 
 app.use((req, res) => {
