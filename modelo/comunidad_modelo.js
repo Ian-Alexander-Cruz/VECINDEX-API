@@ -17,11 +17,18 @@ const ID_ESTADO_RECHAZADO = 6
 const ESTADOS_ACTIVOS = [ID_ESTADO_NORMAL, ID_ESTADO_PENDIENTE, ID_ESTADO_SUSPENDIDO]
 const ESTADOS_EDITABLES = [ID_ESTADO_NORMAL, ID_ESTADO_PENDIENTE]
 const ESTADOS_FINALES = [ID_ESTADO_ELIMINADO, ID_ESTADO_RECHAZADO]
+const CARACTERES_CODIGO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 const TIPOS_CONTENIDO = {
     ".jpg": "image/jpeg",
     ".jpeg": "image/jpeg",
     ".png": "image/png"
+}
+
+function generarCodigo() {
+    return Array.from({ length: 4 }, () =>
+        Array.from({ length: 5 }, () => CARACTERES_CODIGO[crypto.randomInt(CARACTERES_CODIGO.length)]).join("")
+    ).join("-")
 }
 
 function errorConCodigo(mensaje, codigo) {
@@ -113,7 +120,8 @@ async function crear({ idRepresentante, nombre, descripcion, ubicacion, maximoHa
             nombre,
             descripcion,
             ubicacion,
-            maximo_habitantes: maximo
+            maximo_habitantes: maximo,
+            codigo: generarCodigo()
         })
         .select("id_comunidad")
         .single())
