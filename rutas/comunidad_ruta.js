@@ -9,6 +9,7 @@ router.post("/", autenticar, soloRol("representante"), recibirFotoComunidad, com
 router.get("/perfil", autenticar, soloRol("representante"), comunidades.obtenerMiComunidad)
 router.put("/perfil", autenticar, soloRol("representante"), recibirFotoComunidad, comunidades.actualizarMiComunidad)
 router.delete("/perfil", autenticar, soloRol("representante"), comunidades.eliminarMiComunidad)
+router.put("/perfil/salir", autenticar, soloRol("representante"), comunidades.salirDeMiComunidad)
 router.get("/", autenticar, comunidades.listarComunidades)
 router.get("/buscar", autenticar, comunidades.buscarComunidades)
 router.get("/pendientes", autenticar, soloRol("administrador"), comunidades.listarPendientes)

@@ -307,5 +307,5 @@ async function asignarRepresentante(idComunidad, idRepresentante) {
 
 module.exports = {
     crear, obtenerPorId, obtenerPorRepresentante, listar, listarPorEstado, listarPendientes,
-    buscarPorNombre, contarIntegrantes, actualizar, cambiarEstado, eliminar, rechazar, asignarRepresentante
+    buscarPorNombre, contarIntegrantes, actualizar, cambiarEstado, eliminar, rechazar, asignarRepresentante, quitarRepresentante
 }

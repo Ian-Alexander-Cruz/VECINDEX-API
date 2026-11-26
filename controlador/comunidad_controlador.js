@@ -134,6 +134,22 @@ async function obtenerComunidad(req, res) {
     }
 }
 
+async function salirDeMiComunidad(req, res) {
+    try {
+        const comunidad = await ComunidadModel.obtenerPorRepresentante(req.usuario.idRepresentante)
+        if (!comunidad) return res.status(404).json({ error: "No tienes una comunidad" })
+        if (comunidad.id_estado === ID_ESTADO_PENDIENTE) {
+            return res.status(409).json({ error: "La comunidad está pendiente" })
+        }
+        const salio = await ComunidadModel.quitarRepresentante(comunidad.id_comunidad, req.usuario.idRepresentante)
+        if (!salio) return res.status(409).json({ error: "No puedes salir de la comunidad en su estado actual" })
+        res.json({ mensaje: "Saliste de la comunidad" })
+    } catch (error) {
+        console.error(error)
+        res.status(500).json({ error: errorServer })
+    }
+}
+
 async function listarPendientes(req, res) {
     try {
         res.json(await ComunidadModel.listarPendientes())
@@ -284,5 +300,5 @@ module.exports = {
     crearComunidad, obtenerMiComunidad, actualizarMiComunidad, eliminarMiComunidad,
     listarComunidades, buscarComunidades, obtenerComunidad,
     listarPendientes, listarPorEstado, actualizarComunidad,
-    cambiarEstado, rechazarComunidad, eliminarComunidad, asignarRepresentante
+    cambiarEstado, rechazarComunidad, eliminarComunidad, asignarRepresentante, salirDeMiComunidad
 }
