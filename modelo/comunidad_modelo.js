@@ -288,7 +288,71 @@ async function asignarRepresentante(idComunidad, idRepresentante) {
     return fila ? obtenerPorId(idComunidad) : null
 }
 
+async function listarDisponibles() {
+    const comunidades = resolver(await supabase
+        .from("mcomunidad")
+        .select(SELECT_COMUNIDAD)
+        .eq("id_estado", ID_ESTADO_NORMAL)
+        .order("id_comunidad"))
+    const activos = resolver(await supabase
+        .from("mrepresentante")
+        .select("id_representante")
+        .eq("id_estado", ID_ESTADO_NORMAL))
+    const conRepresentante = new Set(activos.map(fila => String(fila.id_representante)))
+    return firmarFotos(comunidades
+        .filter(comunidad => !comunidad.id_representante || !conRepresentante.has(String(comunidad.id_representante)))
+        .map(aplanar))
+}
+
+async function unirRepresentante(idComunidad, idRepresentante) {
+    const representante = resolver(await supabase
+        .from("mrepresentante")
+        .select("id_representante")
+        .eq("id_representante", idRepresentante)
+        .eq("id_estado", ID_ESTADO_NORMAL)
+        .maybeSingle())
+    if (!representante) throw errorConCodigo("El representante no está disponible", "REPRESENTANTE_NO_DISPONIBLE")
+
+    const activas = resolver(await supabase
+        .from("mcomunidad")
+        .select("id_comunidad")
+        .eq("id_representante", idRepresentante)
+        .in("id_estado", ESTADOS_ACTIVOS)
+        .limit(1))
+    if (activas.length) throw errorConCodigo("El representante ya tiene una comunidad activa", "COMUNIDAD_EXISTENTE")
+
+    const comunidad = resolver(await supabase
+        .from("mcomunidad")
+        .select("id_comunidad, id_representante, id_estado")
+        .eq("id_comunidad", idComunidad)
+        .maybeSingle())
+    if (!comunidad || comunidad.id_estado !== ID_ESTADO_NORMAL) {
+        throw errorConCodigo("La comunidad no está disponible", "COMUNIDAD_NO_DISPONIBLE")
+    }
+
+    if (comunidad.id_representante) {
+        const actual = resolver(await supabase
+            .from("mrepresentante")
+            .select("id_estado")
+            .eq("id_representante", comunidad.id_representante)
+            .maybeSingle())
+        if (actual && actual.id_estado === ID_ESTADO_NORMAL) {
+            throw errorConCodigo("La comunidad ya tiene representante", "COMUNIDAD_CON_REPRESENTANTE")
+        }
+    }
+
+    const fila = resolver(await supabase
+        .from("mcomunidad")
+        .update({ id_representante: idRepresentante, fecha_revision: new Date().toISOString() })
+        .eq("id_comunidad", idComunidad)
+        .eq("id_estado", ID_ESTADO_NORMAL)
+        .select("id_comunidad")
+        .maybeSingle())
+    return fila ? obtenerPorId(idComunidad) : null
+}
+
 module.exports = {
     crear, obtenerPorId, obtenerPorRepresentante, listar, listarPorEstado, listarPendientes,
-    buscarPorNombre, contarIntegrantes, actualizar, cambiarEstado, eliminar, rechazar, asignarRepresentante
+    buscarPorNombre, contarIntegrantes, actualizar, cambiarEstado, eliminar, rechazar, asignarRepresentante,
+    listarDisponibles, unirRepresentante
 }
