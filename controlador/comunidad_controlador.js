@@ -120,9 +120,9 @@ async function obtenerComunidad(req, res) {
     const id = validaciones.idEntero(req.params.id)
     if (id === null) return res.status(400).json({ error: "El id no es válido" })
     try {
-        const comunidad = await ComunidadModel.obtenerPorId(id)
-        if (!comunidad) return res.status(404).json({ error: "Comunidad no encontrada" })
         const esAdministrador = req.usuario.rol === "administrador"
+        const comunidad = await ComunidadModel.obtenerPorId(id, esAdministrador)
+        if (!comunidad) return res.status(404).json({ error: "Comunidad no encontrada" })
         const esDueno = req.usuario.rol === "representante" && Number(comunidad.id_representante) === Number(req.usuario.idRepresentante)
         if (!esAdministrador && !esDueno && comunidad.id_estado !== ID_ESTADO_NORMAL) {
             return res.status(404).json({ error: "Comunidad no encontrada" })
