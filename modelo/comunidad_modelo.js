@@ -261,6 +261,17 @@ async function cambiarEstado(idComunidad, idEstado, estadosOrigen) {
     return datos ? obtenerPorId(idComunidad) : null
 }
 
+async function quitarRepresentante(idComunidad, idRepresentante) {
+    return Boolean(resolver(await supabase
+        .from("mcomunidad")
+        .update({ id_representante: null, id_estado: ID_ESTADO_SUSPENDIDO, fecha_revision: new Date().toISOString() })
+        .eq("id_comunidad", idComunidad)
+        .eq("id_representante", idRepresentante)
+        .in("id_estado", [ID_ESTADO_NORMAL, ID_ESTADO_SUSPENDIDO])
+        .select("id_comunidad")
+        .maybeSingle()))
+}
+
 async function finalizar(idComunidad, idEstado, estadosOrigen) {
     const fila = resolver(await supabase
         .from("mcomunidad")
