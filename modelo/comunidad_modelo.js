@@ -133,13 +133,13 @@ async function crear({ idRepresentante, nombre, descripcion, ubicacion, maximoHa
     return obtenerPorId(id_comunidad)
 }
 
-async function obtenerPorId(idComunidad) {
-    return prepararUna(resolver(await supabase
+async function obtenerPorId(idComunidad, incluirEliminadas = false) {
+    let consulta = supabase
         .from("mcomunidad")
         .select(SELECT_COMUNIDAD)
         .eq("id_comunidad", idComunidad)
-        .neq("id_estado", ID_ESTADO_ELIMINADO)
-        .maybeSingle()))
+    if (!incluirEliminadas) consulta = consulta.neq("id_estado", ID_ESTADO_ELIMINADO)
+    return prepararUna(resolver(await consulta.maybeSingle()))
 }
 
 async function obtenerPorRepresentante(idRepresentante) {
@@ -223,45 +223,7 @@ async function actualizar(idComunidad, { nombre, descripcion, ubicacion, maximoH
     return obtenerPorId(idComunidad)
 }
 
-async function cambiarEstado(idComunidad, idEstado) {
-    if (ESTADOS_FINALES.includes(idEstado)) throw errorConCodigo("El estado no se puede aplicar con este cambio", "ESTADO_NO_PERMITIDO")
-    const datos = resolver(await supabase
-        .from("mcomunidad")
-        .update({ id_estado: idEstado, fecha_revision: new Date().toISOString() })
-        .eq("id_comunidad", idComunidad)
-        .not("id_estado", "in", `(${ESTADOS_FINALES.join(",")})`)
-        .select("id_comunidad")
-        .maybeSingle())
-    return datos ? obtenerPorId(idComunidad) : null
-}
-
-async function finalizar(idComunidad, idEstado, estadosOrigen) {
-    const actual = resolver(await supabase
-        .from("mcomunidad")
-        .select("foto")
-        .eq("id_comunidad", idComunidad)
-        .in("id_estado", estadosOrigen)
-        .maybeSingle())
-    if (!actual) return false
-    const fila = resolver(await supabase
-        .from("mcomunidad")
-        .update({ id_estado: idEstado, fecha_revision: new Date().toISOString(), foto: null })
-        .eq("id_comunidad", idComunidad)
-        .in("id_estado", estadosOrigen)
-        .select("id_comunidad")
-        .maybeSingle())
-    if (!fila) return false
-    if (actual.foto) await eliminarFoto(actual.foto).catch(console.error)
-    return true
-}
-
-const eliminar = idComunidad => finalizar(idComunidad, ID_ESTADO_ELIMINADO, [...ESTADOS_ACTIVOS, ID_ESTADO_RECHAZADO])
-
-async function rechazar(idComunidad) {
-    return await finalizar(idComunidad, ID_ESTADO_RECHAZADO, [ID_ESTADO_PENDIENTE]) ? obtenerPorId(idComunidad) : null
-}
-
-async function asignarRepresentante(idComunidad, idRepresentante) {
+async function validarRepresentanteLibre(idRepresentante, idComunidad) {
     const representante = resolver(await supabase
         .from("mrepresentante")
         .select("id_representante")
@@ -277,6 +239,51 @@ async function asignarRepresentante(idComunidad, idRepresentante) {
         .neq("id_comunidad", idComunidad)
         .limit(1))
     if (activas.length) throw errorConCodigo("El representante ya tiene una comunidad activa", "COMUNIDAD_EXISTENTE")
+}
+
+async function cambiarEstado(idComunidad, idEstado, estadosOrigen) {
+    if (ESTADOS_FINALES.includes(idEstado)) throw errorConCodigo("El estado no se puede aplicar con este cambio", "ESTADO_NO_PERMITIDO")
+    const actual = resolver(await supabase
+        .from("mcomunidad")
+        .select("id_estado, id_representante")
+        .eq("id_comunidad", idComunidad)
+        .in("id_estado", estadosOrigen)
+        .maybeSingle())
+    if (!actual) return null
+    if (actual.id_estado === ID_ESTADO_ELIMINADO) await validarRepresentanteLibre(actual.id_representante, idComunidad)
+    const datos = resolver(await supabase
+        .from("mcomunidad")
+        .update({ id_estado: idEstado, fecha_revision: new Date().toISOString() })
+        .eq("id_comunidad", idComunidad)
+        .eq("id_estado", actual.id_estado)
+        .select("id_comunidad")
+        .maybeSingle())
+    return datos ? obtenerPorId(idComunidad) : null
+}
+
+async function finalizar(idComunidad, idEstado, estadosOrigen) {
+    const fila = resolver(await supabase
+        .from("mcomunidad")
+        .update({ id_estado: idEstado, fecha_revision: new Date().toISOString() })
+        .eq("id_comunidad", idComunidad)
+        .in("id_estado", estadosOrigen)
+        .select("id_comunidad, foto")
+        .maybeSingle())
+    if(idEstado === ID_ESTADO_RECHAZADO && fila?.foto){
+        resolver(await supabase.from("mcomunidad").update({ foto: null }).eq("id_comunidad", idComunidad))
+        await eliminarFoto(fila.foto).catch(console.error)
+    }
+    return Boolean(fila)
+}
+
+const eliminar = idComunidad => finalizar(idComunidad, ID_ESTADO_ELIMINADO, [...ESTADOS_ACTIVOS, ID_ESTADO_RECHAZADO])
+
+async function rechazar(idComunidad) {
+    return await finalizar(idComunidad, ID_ESTADO_RECHAZADO, [ID_ESTADO_PENDIENTE]) ? obtenerPorId(idComunidad) : null
+}
+
+async function asignarRepresentante(idComunidad, idRepresentante) {
+    await validarRepresentanteLibre(idRepresentante, idComunidad)
     const fila = resolver(await supabase
         .from("mcomunidad")
         .update({ id_representante: idRepresentante, id_estado: ID_ESTADO_NORMAL, fecha_revision: new Date().toISOString() })

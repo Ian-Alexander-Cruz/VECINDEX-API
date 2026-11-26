@@ -192,26 +192,32 @@ async function cambiarEstado(req, res) {
     const id = validaciones.idEntero(req.params.id)
     if (id === null) return res.status(400).json({ error: "El id no es válido" })
     try {
-        const comunidad = await ComunidadModel.obtenerPorId(id)
+        const comunidad = await ComunidadModel.obtenerPorId(id, true)
         if (!comunidad) return res.status(404).json({ error: "Comunidad no encontrada" })
         const idEstado = await UsuarioModel.buscarEstado(req.body.estado)
         if (idEstado === null) return res.status(400).json({ error: "El estado no es válido" })
-        if (idEstado !== ID_ESTADO_NORMAL && idEstado !== ID_ESTADO_SUSPENDIDO) {
+        if (idEstado !== ID_ESTADO_NORMAL && idEstado !== ID_ESTADO_SUSPENDIDO && idEstado !== ID_ESTADO_ELIMINADO) {
             return res.status(400).json({ error: "Solo se puede aprobar, suspender o reactivar una comunidad" })
         }
         const origenes = idEstado === ID_ESTADO_NORMAL
-            ? [ID_ESTADO_PENDIENTE, ID_ESTADO_SUSPENDIDO]
+            ? [ID_ESTADO_PENDIENTE, ID_ESTADO_SUSPENDIDO, ID_ESTADO_ELIMINADO]
             : [ID_ESTADO_NORMAL]
         if (!origenes.includes(comunidad.id_estado)) {
             return res.status(409).json({ error: "La comunidad no se puede cambiar a ese estado" })
         }
-        const actualizada = await ComunidadModel.cambiarEstado(id, idEstado)
+        const actualizada = await ComunidadModel.cambiarEstado(id, idEstado, origenes)
         if (!actualizada) return res.status(409).json({ error: "La comunidad no se pudo actualizar" })
         res.json(actualizada)
     } catch (error) {
         console.error(error)
         if (error.code === "ESTADO_NO_PERMITIDO") {
             return res.status(409).json({ error: "El estado no se puede aplicar a una comunidad" })
+        }
+        if (error.code === "REPRESENTANTE_NO_DISPONIBLE") {
+            return res.status(409).json({ error: "El representante de la comunidad no está disponible" })
+        }
+        if (error.code === "COMUNIDAD_EXISTENTE" || error.code === "23505") {
+            return res.status(409).json({ error: "El representante ya tiene una comunidad activa" })
         }
         res.status(500).json({ error: errorServer })
     }
