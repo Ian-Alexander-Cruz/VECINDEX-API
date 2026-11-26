@@ -313,7 +313,57 @@ async function asignarRepresentante(idComunidad, idRepresentante) {
     return fila ? obtenerPorId(idComunidad) : null
 }
 
+async function listarDisponibles() {
+    const comunidades = resolver(await supabase
+        .from("mcomunidad")
+        .select(SELECT_COMUNIDAD)
+        .in("id_estado", [ID_ESTADO_NORMAL, ID_ESTADO_SUSPENDIDO])
+        .order("id_comunidad"))
+    const activos = resolver(await supabase
+        .from("mrepresentante")
+        .select("id_representante")
+        .eq("id_estado", ID_ESTADO_NORMAL))
+    const conRepresentante = new Set(activos.map(fila => String(fila.id_representante)))
+    return firmarFotos(comunidades
+        .filter(comunidad => !comunidad.id_representante || !conRepresentante.has(String(comunidad.id_representante)))
+        .map(aplanar))
+}
+
+async function unirRepresentante(idComunidad, idRepresentante) {
+    await validarRepresentanteLibre(idRepresentante, idComunidad)
+
+    const comunidad = resolver(await supabase
+        .from("mcomunidad")
+        .select("id_comunidad, id_representante, id_estado")
+        .eq("id_comunidad", idComunidad)
+        .maybeSingle())
+    if (!comunidad || ![ID_ESTADO_NORMAL, ID_ESTADO_SUSPENDIDO].includes(comunidad.id_estado)) {
+        throw errorConCodigo("La comunidad no está disponible", "COMUNIDAD_NO_DISPONIBLE")
+    }
+
+    if (comunidad.id_representante) {
+        const actual = resolver(await supabase
+            .from("mrepresentante")
+            .select("id_estado")
+            .eq("id_representante", comunidad.id_representante)
+            .maybeSingle())
+        if (actual && actual.id_estado === ID_ESTADO_NORMAL) {
+            throw errorConCodigo("La comunidad ya tiene representante", "COMUNIDAD_CON_REPRESENTANTE")
+        }
+    }
+
+    const fila = resolver(await supabase
+        .from("mcomunidad")
+        .update({ id_representante: idRepresentante, id_estado: ID_ESTADO_NORMAL, fecha_revision: new Date().toISOString() })
+        .eq("id_comunidad", idComunidad)
+        .in("id_estado", [ID_ESTADO_NORMAL, ID_ESTADO_SUSPENDIDO])
+        .select("id_comunidad")
+        .maybeSingle())
+    return fila ? obtenerPorId(idComunidad) : null
+}
+
 module.exports = {
     crear, obtenerPorId, obtenerPorRepresentante, listar, listarPorEstado, listarPendientes,
-    buscarPorNombre, contarIntegrantes, actualizar, cambiarEstado, eliminar, rechazar, asignarRepresentante, quitarRepresentante
+    buscarPorNombre, contarIntegrantes, actualizar, cambiarEstado, eliminar, rechazar, asignarRepresentante, quitarRepresentante,
+    listarDisponibles, unirRepresentante
 }
