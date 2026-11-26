@@ -51,15 +51,16 @@ async function obtenerMiComunidad(req, res) {
 }
 
 async function actualizarMiComunidad(req, res) {
-    const errorValidacion = validaciones.editarComunidad(req.body, req.file)
+    const errorValidacion = validaciones.editarComunidad(req.body, req.file, true)
     if (errorValidacion) return res.status(400).json({ error: errorValidacion })
     try {
         const comunidad = await ComunidadModel.obtenerPorRepresentante(req.usuario.idRepresentante)
         if (!comunidad) return res.status(404).json({ error: "Comunidad no encontrada" })
-        const { nombre, ubicacion, maximoHabitantes } = validaciones.normalizarComunidad(req.body)
+        const { nombre, descripcion, ubicacion, maximoHabitantes } = validaciones.normalizarComunidad(req.body)
         const actualizada = await ComunidadModel.actualizar(comunidad.id_comunidad, {
             nombre,
             ubicacion,
+            descripcion,
             maximoHabitantes,
             foto: req.file
         })
