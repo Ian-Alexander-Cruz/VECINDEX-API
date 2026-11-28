@@ -101,7 +101,8 @@ async function obtenerMapaComunidad(req, res) {
             ? (await ComunidadModel.obtenerPorRepresentante(req.usuario.idRepresentante))?.id_comunidad === idComunidad
             : await IntegranteModel.esIntegrante(idComunidad, req.usuario.idHabitante)
         if (!permitido) return res.status(403).json({ error: "No perteneces a esta comunidad" })
-        const geojson = await MapaModel.obtenerMapaAtendido(idComunidad)
+        const estatus = req.usuario.rol === "representante" ? [ID_ESTATUS_EN_REVISION, 4] : [4]
+        const geojson = await MapaModel.obtenerMapaAtendido(idComunidad, estatus)
         if(!geojson) return res.status(404).json({error: "La comunidad todavía no tiene mapa"})
         res.json({geojson})
     }catch(error){

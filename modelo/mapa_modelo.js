@@ -131,12 +131,12 @@ async function crear({ idComunidad, detalles, imagen }) {
     }
 }
 
-async function obtenerMapaAtendido(idComunidad) {
+async function obtenerMapaAtendido(idComunidad, estatus = [ID_ESTATUS_ATENDIDA]) {
     const data = resolver(await supabase
         .from("esolicitudmapa")
         .select("archivos_mapa")
         .eq("id_comunidad", idComunidad)
-        .eq("id_estatus", ID_ESTATUS_ATENDIDA)
+        .in("id_estatus", estatus)
         .not("archivos_mapa", "is", null)
         .order("fecha_cierre", {ascending:false})
         .limit(1)
